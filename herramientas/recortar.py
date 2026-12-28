@@ -281,7 +281,8 @@ def funda():
             guardar(rgb[corte], (alfa * frente)[corte], "funda-frente.webp", 520, recortar=False)
 
 
-VASOS = ["fresa", "mango", "maracucoco", "caramel-salad", "mango-coco", "pina-coco", "chocomora", "frutichicle", "maracumango"]
+VASOS = ["fresa", "mango", "maracucoco", "caramel-salad", "mango-coco", "pina-coco", "chocomora", "frutichicle", "maracumango",
+         "durazno", "ron-pasa", "menta", "chocomenta", "nutella", "chicle", "mora", "galak", "oreo", "maracuya", "pina", "chocolate", "coco"]
 INGREDIENTES = ["fresa", "mango", "caramelo", "galleta", "chocolate-blanco", "avellana", "chicle", "mora", "maracuya",
                 "durazno", "menta", "pasas", "pina", "chocolate", "coco"]
 
