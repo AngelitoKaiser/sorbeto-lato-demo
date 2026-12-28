@@ -250,12 +250,15 @@ def ingrediente(nombre):
     lejos = np.abs(rgb - gris_de_fondo(rgb)).max(2)
     et, n = nd.label(nd.binary_closing(nd.gaussian_filter(lejos, 1) > 20, iterations=2))
     tam = nd.sum(np.ones_like(et), et, range(1, n + 1))
-    grandes = [k + 1 for k in np.argsort(-tam) if tam[k] > tam.max() * 0.12][:5]
-    for i, k in enumerate(grandes, 1):
+    grandes = [k + 1 for k in np.argsort(-tam) if tam[k] > tam.max() * 0.08][:5]
+    # Siempre salen 5: si la foto trae menos, las que faltan son copias volteadas
+    for i, k in enumerate((grandes * 5)[:5], 1):
         dentro = nd.binary_fill_holes(et == k)
         y, x = np.nonzero(dentro)
         corte = np.s_[max(0, y.min() - 8):y.max() + 9, max(0, x.min() - 8):x.max() + 9]
         parte, m = rgb[corte], dentro[corte]
+        if i > len(grandes):
+            parte, m = parte[:, ::-1], m[:, ::-1]
         guardar(limpiar_borde(parte, m), suavizar(m), f"ingrediente-{nombre}-{i}.webp", 260)
 
 
@@ -278,10 +281,14 @@ def funda():
             guardar(rgb[corte], (alfa * frente)[corte], "funda-frente.webp", 520, recortar=False)
 
 
+VASOS = ["fresa", "mango", "maracucoco", "caramel-salad", "mango-coco", "pina-coco", "chocomora", "frutichicle", "maracumango"]
+INGREDIENTES = ["fresa", "mango", "caramelo", "galleta", "chocolate-blanco", "avellana", "chicle", "mora", "maracuya",
+                "durazno", "menta", "pasas", "pina", "chocolate", "coco"]
+
 TAREAS = {
     "funda": funda,
-    **{"sorbete-" + s: (lambda s=s: vaso_de_sabor(s)) for s in ["fresa", "mango"]},
-    **{"ingrediente-" + s: (lambda s=s: ingrediente(s)) for s in ["fresa", "mango"]},
+    **{"sorbete-" + s: (lambda s=s: vaso_de_sabor(s)) for s in VASOS},
+    **{"ingrediente-" + s: (lambda s=s: ingrediente(s)) for s in INGREDIENTES},
     "popcorn": lambda: fondo_blanco("fotos/popcorn.jpg", "popcorn-grande.webp", 900, hueco=256),
     "papi-carne": lambda: plato("fotos/papi-carne.jpg", "papi-carne-grande.webp", 1000, 180, 1817, 466, 1582),
     "papas-bacon": lambda: plato("fotos/papas-bacon.jpg", "papas-bacon.webp", 900, 103, 1895, 395, 1609),

@@ -24,5 +24,6 @@ sin color: el del aderezo lo pone el código. Falta la foto de la gaseosa.
 
 Un sorbete con foto propia lleva `foto` e `ingredientes` en `datos/menu.js`
 (mira Fresa y Mango). Los demás usan el vaso pintado por código.
+Las fotos sin recortar están en `originales/`; la página no las usa.
 
 El queso y la tapa del pan se sacaron de la foto de la hamburguesa sencilla.
