@@ -1,0 +1,125 @@
+@font-face { font-family: Anton; src: url(../fuentes/anton.woff2) format("woff2"); font-display: block; }
+@font-face { font-family: Bricolage; src: url(../fuentes/bricolage-400.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: Bricolage; src: url(../fuentes/bricolage-700.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+body {
+  font-family: Bricolage, system-ui, sans-serif;
+  color: var(--texto); background: var(--pared);
+  -webkit-tap-highlight-color: transparent;
+}
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+
+/* ---------- Barra fija ---------- */
+.barra {
+  position: fixed; z-index: 3; inset: 0 0 auto;
+  padding: calc(env(safe-area-inset-top) + 12px) 16px 0;
+  display: flex; justify-content: space-between; align-items: flex-start;
+  pointer-events: none; transition: color .25s;
+}
+.marca { font: 400 22px/1 Anton, Impact, sans-serif; }
+.marca span { display: block; margin-top: 5px; font: 700 12px/1 Bricolage, sans-serif; }
+.barra nav { display: flex; gap: 6px; }
+.barra button {
+  pointer-events: auto; min-height: 44px; padding: 0 15px; border-radius: 22px;
+  background: #fff8e8; color: #35130d; font-weight: 700; font-size: 15px;
+}
+
+/* ---------- Escena ----------
+   Solo el piso usa perspectiva 3D. Pared, nombre y comida son capas
+   planas que se mueven a distinta velocidad: más liviano en el celular. */
+.escena {
+  position: absolute; inset: 0; overflow: hidden;
+  touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab;
+}
+.escena:active { cursor: grabbing; }
+.pisos { position: absolute; inset: 0; perspective: 1000px; perspective-origin: 50% var(--ojo); }
+.pared, .titulo, .cosa { will-change: transform; }
+.pared, .piso { position: absolute; left: 0; width: 100.3%; overflow: hidden; }
+.pared {
+  top: 0; height: calc(var(--zocalo) + 1px);
+  background:
+    url(../fotos/pared-textura.webp) 0 0 / 512px,
+    radial-gradient(95% 85% at 32% 38%, rgb(255 255 255 / .17), transparent 70%),
+    linear-gradient(transparent 72%, rgb(0 0 0 / .13)), var(--c-pared);
+}
+.piso {
+  top: var(--zocalo); height: 640px; transform-origin: 50% 0;
+  background: linear-gradient(rgb(0 0 0 / .15), transparent 22%), var(--c-piso);
+}
+.hojas {
+  position: absolute; left: -12%; top: -8%; width: 124%; height: 116%; opacity: .2;
+  background: url(../fotos/sombra-hojas.webp) 0 0 / 100% 100%;
+  animation: vaiven var(--t-hojas) ease-in-out infinite alternate;
+}
+.piso .hojas { transform-origin: 80% 0; opacity: .13; }
+.escena > :not(.pisos, .a-la-vista), .piso:not(.a-la-vista) { visibility: hidden; }
+@keyframes vaiven {
+  from { transform: translate3d(-2.5%, -1%, 0) rotate(-2.2deg); }
+  to   { transform: translate3d(2.5%, 2%, 0) rotate(2.6deg); }
+}
+.titulo {
+  position: absolute; left: 0; top: 0; white-space: nowrap; line-height: 1;
+  font-family: Anton, Impact, sans-serif; color: var(--c-titulo);
+}
+.titulo span { display: block; transform-origin: 0 0; }
+.cosa { position: absolute; }
+.cosa > * { position: absolute; left: 0; bottom: 0; }
+.cae { transform-origin: 50% 100%; }
+.cae img, .cae canvas { display: block; width: 100%; height: auto; -webkit-user-drag: none; pointer-events: none; }
+.sombra {
+  background: radial-gradient(closest-side, rgb(0 0 0 / .62), rgb(0 0 0 / .3) 52%, transparent);
+}
+/* La cañita baja por una ventana que termina dentro de la bebida */
+.vaso { position: relative; aspect-ratio: 1; }
+.vaso > img, .vaso > canvas { position: absolute; inset: 0; }
+.ventana { position: absolute; left: 0; right: 0; top: -200%; bottom: 80.5%; overflow: hidden; transform: rotate(9deg); transform-origin: 62% 100%; }
+.ventana img { position: absolute; left: 60%; bottom: -30%; width: 4.4%; }
+
+/* ---------- Ficha fija de abajo ---------- */
+.ficha {
+  position: absolute; inset: auto 0 0; pointer-events: none;
+  padding: 0 16px calc(env(safe-area-inset-bottom) + 30px);
+  display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 10px 12px;
+}
+.ficha button { pointer-events: auto; }
+.precio { font: 400 clamp(40px, 12vw, 64px)/1 Anton, Impact, sans-serif; font-variant-numeric: tabular-nums; }
+.descripcion { font-size: 17px; line-height: 1.2; margin-top: 6px; font-weight: 700; }
+.nota { font-size: 14px; line-height: 1.3; margin-top: 2px; }
+.cuartos { display: flex; align-items: center; margin-right: -10px; }
+.flecha, .punto { width: 44px; height: 44px; display: grid; place-items: center; padding: 0; }
+.punto { width: 26px; }
+.puntos { display: flex; }
+.punto::before { content: ""; width: 9px; height: 9px; border-radius: 9px; background: currentColor; opacity: .45; transition: transform .25s, opacity .25s; }
+.punto[aria-current=true]::before { opacity: 1; transform: scale(1.45); }
+.flecha svg { width: 24px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.pedir {
+  grid-column: 1 / -1; min-height: 54px; border-radius: 16px; font-size: 18px; font-weight: 700;
+  background: var(--boton); color: var(--texto-boton); transition: background-color .25s, color .25s;
+}
+.pedir:active { transform: translateY(2px); }
+.demo { position: absolute; inset: auto 0 calc(env(safe-area-inset-bottom) + 8px); text-align: center; font-size: 12px; line-height: 1; pointer-events: none; }
+
+.aviso {
+  position: fixed; z-index: 4; left: 50%; top: calc(env(safe-area-inset-top) + 72px); translate: -50% 0;
+  width: max-content; max-width: 88vw; padding: 10px 16px; border-radius: 12px;
+  background: #24100b; color: #fff4dd; font-size: 15px; opacity: 0; transition: opacity .2s; pointer-events: none;
+}
+.aviso.visible { opacity: 1; }
+.solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+@media (min-width: 760px) {
+  .barra { padding-inline: 32px; }
+  .ficha { grid-template-columns: 1fr auto 1fr; padding-inline: 32px; align-items: center; }
+  .cuartos { margin: 0; }
+  .pedir { grid-column: auto; justify-self: end; min-width: 220px; }
+}
+@media (max-height: 480px) { .nota { display: none; } .precio { font-size: 34px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .hojas { animation: none; }
+  .escena { transition: opacity .15s; }
+  .escena.cambiando { opacity: 0; }
+}

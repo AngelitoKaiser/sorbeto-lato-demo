@@ -1,0 +1,280 @@
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const escena = $(".escena"), pisos = $(".pisos"), raiz = document.documentElement;
+  const datos = $(".datos"), textoBoton = $(".pedir span");
+  const sinMovimiento = matchMedia("(prefers-reduced-motion: reduce)");
+  const N = PORTADA.length;
+  const mod = (i) => ((i % N) + N) % N;
+
+  // Encuadre, como fracción del alto de la pantalla
+  const OJO = 0.27, ZOCALO = 0.55;
+  // Cuánto se mueve el nombre respecto a la pared (la comida usa su "cerca")
+  const CERCA_TITULO = 1.12;
+
+  const crear = (clase, padre, etiqueta = "div") => {
+    const el = document.createElement(etiqueta);
+    if (clase) el.className = clase;
+    padre.append(el);
+    return el;
+  };
+
+  /* ---------- Fotos ---------- */
+  const cargas = [];
+  function foto(nombre, padre) {
+    const img = crear("", padre, "img");
+    img.alt = "";
+    img.draggable = false;
+    cargas.push(new Promise((listo) => {
+      img.onload = () => listo();
+      img.onerror = () => {
+        // Falta la foto: ilustración simple en su lugar
+        console.warn("Falta la foto /fotos/" + nombre);
+        img.onerror = listo;
+        img.src = "data:image/svg+xml," + encodeURIComponent(
+          '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><ellipse cx="200" cy="160" rx="180" ry="130" fill="#fff4dd" stroke="#35130d" stroke-width="10"/><text x="200" y="175" font-family="sans-serif" font-size="34" text-anchor="middle" fill="#35130d">Falta foto</text></svg>');
+      };
+    }));
+    img.src = "fotos/" + nombre;
+    return img;
+  }
+
+  /* ---------- Construir los cuartos ---------- */
+  const cuartos = PORTADA.map((p) => {
+    const pared = crear("pared", escena), piso = crear("piso", pisos), titulo = crear("titulo", escena);
+    pared.style.setProperty("--c-pared", p.colores.pared);
+    piso.style.setProperty("--c-piso", p.colores.piso);
+    titulo.style.setProperty("--c-titulo", p.colores.titulo);
+    pared.style.zIndex = 1;
+    titulo.style.zIndex = 2;
+    crear("hojas", pared);
+    crear("hojas", piso);
+    const letras = crear("", titulo, "span");
+    letras.textContent = p.titulo;
+    titulo.setAttribute("aria-hidden", "true");
+
+    const cosas = p.cosas.map((c) => {
+      const caja = crear("cosa", escena), sombra = crear("sombra", caja), cae = crear("cae", caja);
+      caja.style.zIndex = Math.round(c.cerca * 100); // lo cercano tapa a lo lejano
+      let canita;
+      if (c.sorbete) {
+        const vaso = crear("vaso", cae);
+        foto("vaso.webp", vaso);
+        const lienzo = crear("", vaso, "canvas");
+        const bebida = foto("sorbete.webp", document.createElement("div"));
+        cargas.push(cargas.at(-1).then(() => pintarBebida(lienzo, bebida, c.sorbete)));
+        canita = foto("canita.webp", crear("ventana", vaso));
+      } else foto(c.foto, cae);
+      return { ...c, caja, sombra, cae, canita };
+    });
+    const opcion = MENU[p.seccion].opciones.find((o) => o.id === p.opcion);
+    return { ...p, pared, piso, titulo, letras, cosas, precio: "$" + opcion.precio.toFixed(2) };
+  });
+
+  const puntos = cuartos.map((c, i) => {
+    const b = crear("punto", $(".puntos"), "button");
+    b.type = "button";
+    b.setAttribute("aria-label", c.descripcion);
+    b.onclick = () => irA(destino + (i - mod(destino)));
+    return b;
+  });
+
+  /* ---------- Medidas ---------- */
+  let W = 0, H = 0;
+  function medir() {
+    W = escena.clientWidth; H = escena.clientHeight;
+    const u = Math.min(W, H * 0.62), zocalo = H * ZOCALO;
+    raiz.style.setProperty("--ojo", H * OJO + "px");
+    raiz.style.setProperty("--zocalo", zocalo + "px");
+    raiz.style.setProperty("--t-hojas", TIEMPOS.hojas + "s");
+
+    for (const c of cuartos) {
+      // Nombre: altura fija, y se comprime a lo ancho hasta caber
+      const alto = Math.min(H * 0.265, W * 0.55);
+      c.letras.style.transform = "none";
+      c.titulo.style.fontSize = alto / 0.86 + "px";
+      const ancho = c.titulo.offsetWidth, fx = Math.min((W * 0.94) / ancho, 1.25);
+      c.letras.style.transform = `scaleX(${fx})`;
+      c.titulo.style.left = (W - ancho * fx) / 2 + "px";
+      c.titulo.style.top = Math.max(H * 0.105, 74) - alto * 0.17 + "px";
+
+      for (const k of c.cosas) {
+        const w = k.ancho * u, esVaso = !!k.sorbete;
+        // Punto del piso donde se apoya, según lo cerca que está
+        const apoyo = H * (OJO + (ZOCALO - OJO) * k.cerca);
+        Object.assign(k.caja.style, { width: w + "px", height: w + "px", left: W / 2 + k.x * u - w / 2 + "px", top: apoyo - w + "px" });
+        k.cae.style.width = "100%";
+        k.cae.style.bottom = esVaso ? -w * 0.08 + "px" : "0";
+        const sw = w * (esVaso ? 0.52 : 1.06), sh = sw * 0.2;
+        Object.assign(k.sombra.style, { width: sw + "px", height: sh + "px", left: w / 2 - sw * 0.46 + "px", bottom: -sh * 0.42 + "px" });
+      }
+    }
+    pintar();
+  }
+
+  /* ---------- Cámara ---------- */
+  let pos = 0, destino = 0, visto = -1, cuadro = 0;
+
+  function pintar() {
+    cuartos.forEach((c, i) => {
+      // Cada cuarto usa su copia más cercana: así del último se pasa al primero
+      const lejos = i + N * Math.round((pos - i) / N) - pos;
+      const visible = Math.abs(lejos) < 1;
+      if (visible !== c.visible) {
+        c.visible = visible;
+        for (const el of [c.pared, c.piso, c.titulo, ...c.cosas.map((k) => k.caja)]) el.classList.toggle("a-la-vista", visible);
+      }
+      if (!visible) return;
+      const mover = (el, cerca, extra = "") => (el.style.transform = `translate3d(${lejos * W * cerca}px,0,0)${extra}`);
+      mover(c.pared, 1);
+      mover(c.piso, 1, " rotateX(90deg)");
+      mover(c.titulo, CERCA_TITULO);
+      for (const k of c.cosas) mover(k.caja, k.cerca);
+    });
+    // Precio y descripción: se apagan hacia la mitad, cambian y vuelven
+    const mitad = Math.abs(pos - Math.floor(pos) - 0.5);
+    datos.style.opacity = textoBoton.style.opacity = Math.min(1, Math.max(0, (mitad - 0.08) / 0.3));
+    const i = mod(Math.round(pos));
+    if (i !== visto) escribir((visto = i));
+  }
+
+  function escribir(i) {
+    const c = cuartos[i];
+    $(".precio").textContent = c.precio;
+    $(".descripcion").textContent = c.descripcion;
+    $(".nota").textContent = c.nota;
+    textoBoton.textContent = c.boton;
+    const v = { pared: c.colores.pared, texto: c.colores.texto, boton: c.colores.boton, "texto-boton": c.colores.textoBoton };
+    for (const k in v) raiz.style.setProperty("--" + k, v[k]);
+    $("meta[name=theme-color]").content = c.colores.pared;
+    puntos.forEach((p, j) => p.setAttribute("aria-current", i === j));
+  }
+
+  function anunciar() {
+    const c = cuartos[mod(destino)];
+    $(".solo-lector").textContent = `${c.descripcion}, ${c.precio}`;
+  }
+
+  function irA(n, segundos = TIEMPOS.cambioCuarto) {
+    cancelAnimationFrame(cuadro);
+    destino = n;
+    if (sinMovimiento.matches) {
+      if (n === pos) return;
+      escena.classList.add("cambiando");
+      return void setTimeout(() => {
+        pos = destino; pintar(); anunciar();
+        escena.classList.remove("cambiando");
+      }, 150);
+    }
+    const desde = pos, inicio = performance.now();
+    const paso = (ahora) => {
+      const t = Math.min(1, Math.max(0, (ahora - inicio) / (segundos * 1000)));
+      pos = t === 1 ? n : desde + (n - desde) * (1 - Math.pow(1 - t, 3.2)); // arranca rápido, frena suave
+      pintar();
+      if (t < 1) cuadro = requestAnimationFrame(paso);
+      else anunciar();
+    };
+    cuadro = requestAnimationFrame(paso);
+  }
+
+  /* ---------- Dedo ---------- */
+  let dedo = null;
+  escena.addEventListener("pointerdown", (e) => {
+    if (dedo || e.button) return;
+    cancelAnimationFrame(cuadro);
+    dedo = { t0: e.timeStamp, id: e.pointerId, x0: e.clientX, pos0: pos, base: Math.round(pos), x: e.clientX, t: e.timeStamp, v: 0 };
+    escena.setPointerCapture(e.pointerId);
+  });
+  escena.addEventListener("pointermove", (e) => {
+    if (!dedo || e.pointerId !== dedo.id) return;
+    const dt = e.timeStamp - dedo.t;
+    if (dt > 0) dedo.v = 0.6 * ((e.clientX - dedo.x) / dt) + 0.4 * dedo.v;
+    dedo.x = e.clientX; dedo.t = e.timeStamp;
+    if (sinMovimiento.matches) return;
+    pos = Math.min(dedo.base + 1, Math.max(dedo.base - 1, dedo.pos0 - (e.clientX - dedo.x0) / W));
+    cancelAnimationFrame(cuadro);
+    cuadro = requestAnimationFrame(pintar);
+  });
+  function soltar(e) {
+    if (!dedo || e.pointerId !== dedo.id) return;
+    const { base, x0, x, v, t, t0 } = dedo;
+    dedo = null;
+    const avance = sinMovimiento.matches ? (x0 - x) / W : pos - base;
+    // Gesto rápido (px por ms): por cómo terminó o por el promedio de todo el gesto
+    const media = (x - x0) / (e.timeStamp - t0);
+    const rapido = Math.abs(x - x0) > 12 && ((e.timeStamp - t < 80 && Math.abs(v) > 0.35) || Math.abs(media) > 0.3);
+    const sentido = rapido && Math.abs(media) > 0.3 ? media : v;
+    let n = base;
+    if (e.type !== "pointercancel") {
+      if (rapido) n = sentido < 0 ? (avance > 0 ? base + 1 : base) : (avance < 0 ? base - 1 : base);
+      else if (Math.abs(avance) > TIEMPOS.soltarParaCambiar) n = base + Math.sign(avance);
+    }
+    irA(n, n === base ? TIEMPOS.regreso : TIEMPOS.cambioCuarto);
+  }
+  escena.addEventListener("pointerup", soltar);
+  escena.addEventListener("pointercancel", soltar);
+
+  document.querySelectorAll("[data-paso]").forEach((b) => (b.onclick = () => irA(destino + +b.dataset.paso)));
+  addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight") irA(destino + 1);
+    if (e.key === "ArrowLeft") irA(destino - 1);
+  });
+
+  /* ---------- Avisos de lo que aún no existe ---------- */
+  let reloj;
+  function avisar(texto) {
+    const a = $(".aviso");
+    a.textContent = texto;
+    a.classList.add("visible");
+    clearTimeout(reloj);
+    reloj = setTimeout(() => a.classList.remove("visible"), 2200);
+  }
+  document.querySelectorAll("[data-pendiente]").forEach((b) => (b.onclick = () => avisar(b.dataset.pendiente)));
+  $(".pedir").onclick = () => avisar(mod(destino) === 1 ? "Los sabores llegan en la fase 5" : "El pedido llega en la fase 6");
+
+  /* ---------- A. Entrada ---------- */
+  function preparar() {
+    const animaciones = [];
+    if (sinMovimiento.matches) return animaciones;
+    const { caida, acomodo, entreProductos, esperaComida } = TIEMPOS;
+    const total = caida + acomodo, piso = caida / total, r = (f) => piso + (1 - piso) * f;
+    const primero = cuartos[0];
+    let turno = 0;
+    const opciones = () => ({ duration: total * 1000, delay: (esperaComida + turno * entreProductos) * 1000, fill: "backwards" });
+    const animar = (el, cuadros) => {
+      const a = el.animate(cuadros, opciones());
+      a.pause();
+      animaciones.push(a);
+    };
+    const caer = (el, giro, aplasta) => animar(el, [
+      { transform: `translateY(${-H}px) rotate(${giro}deg)`, easing: "cubic-bezier(.45,0,.9,.6)" },
+      { offset: piso, transform: `translateY(0) rotate(${giro * 0.25}deg)`, easing: "ease-out" },
+      { offset: r(0.22), transform: `scale(${1 + aplasta * 0.6},${1 - aplasta})`, easing: "ease-in-out" },
+      { offset: r(0.55), transform: `translateY(-${H * 0.007}px) scale(${1 - aplasta * 0.2},${1 + aplasta * 0.3})`, easing: "ease-in-out" },
+      { transform: "none" },
+    ]);
+    for (const k of primero.cosas) {
+      caer(k.cae, k.giro, 0.07);
+      animar(k.sombra, [
+        { transform: "scale(.35)", opacity: 0, easing: "cubic-bezier(.45,0,.9,.6)" },
+        { offset: piso, transform: "scale(1)", opacity: 1, easing: "ease-out" },
+        { offset: r(0.22), transform: "scale(1.06)", opacity: 1 },
+        { transform: "none", opacity: 1 },
+      ]);
+      turno++;
+      if (k.canita) { caer(k.canita, 0, 0.02); turno++; }
+    }
+    primero.titulo.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250 });
+    return animaciones;
+  }
+
+  medir();
+  addEventListener("resize", medir);
+  const tope = (ms) => new Promise((r) => setTimeout(r, ms));
+  Promise.race([document.fonts.load("100px Anton"), tope(3000)]).then(async () => {
+    medir();
+    const animaciones = preparar();
+    await Promise.race([Promise.all(cargas), tope(8000)]);
+    requestAnimationFrame(() => animaciones.forEach((a) => a.play()));
+  });
+  document.fonts.ready.then(medir);
+})();
