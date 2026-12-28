@@ -33,17 +33,17 @@ const PORTADA = [
     boton: "Elegir aderezo", aviso: "Arma tus alitas llega en la fase 4",
     colores: { pared: "#f4b41a", piso: "#f9c036", titulo: "#1d5136", texto: "#123523", boton: "#1d5136", textoBoton: "#fff4d2" },
     cosas: [
-      { foto: "papas.webp", ancho: 0.68, x: 0.14, cerca: 1.24, giro: 6 },
+      { foto: "papas.webp", ancho: 0.80, x: 0.09, cerca: 1.27, giro: 6 },
       {
         // Las 6 alitas: foto, posición (0 a 1), tamaño y giro en grados
-        salsa: "#8a3514", ancho: 0.96, alto: 0.43, x: -0.02, cerca: 1.60, giro: -4,
+        salsa: "#8a3514", ancho: 0.96, alto: 0.50, x: -0.02, cerca: 1.60, giro: -4,
         alitas: [
-          { foto: "alita-3.webp", x: 0.37, y: 0.27, ancho: 0.36, giro: -6 },
-          { foto: "alita-2.webp", x: 0.62, y: 0.47, ancho: 0.36, giro: 10 },
-          { foto: "alita-1.webp", x: 0.29, y: 0.49, ancho: 0.37, giro: -14 },
-          { foto: "alita-1.webp", x: 0.80, y: 0.74, ancho: 0.35, giro: 14 },
-          { foto: "alita-2.webp", x: 0.20, y: 0.79, ancho: 0.35, giro: 6 },
-          { foto: "alita-1.webp", x: 0.51, y: 0.75, ancho: 0.38, giro: -8 },
+          { foto: "alita-3.webp", x: 0.42, y: 0.25, ancho: 0.38, giro: -8 },
+          { foto: "alita-2.webp", x: 0.68, y: 0.42, ancho: 0.36, giro: 12 },
+          { foto: "alita-1.webp", x: 0.24, y: 0.46, ancho: 0.30, giro: -12 },
+          { foto: "alita-3.webp", x: 0.81, y: 0.72, ancho: 0.36, giro: 6 },
+          { foto: "alita-2.webp", x: 0.20, y: 0.74, ancho: 0.36, giro: 4 },
+          { foto: "alita-1.webp", x: 0.51, y: 0.69, ancho: 0.31, giro: 14 },
         ],
       },
     ],
@@ -56,7 +56,7 @@ const PORTADA = [
     nota: "Ingredientes por confirmar",
     boton: "Agregar", aviso: "El pedido llega en la fase 6",
     colores: { pared: "#ee7420", piso: "#f58331", titulo: "#fff0d0", texto: "#3a1405", boton: "#3a1405", textoBoton: "#ffe9c7" },
-    cosas: [{ foto: "papi-carne-grande.webp", ancho: 0.86, x: 0, cerca: 1.52, giro: 4 }],
+    cosas: [{ foto: "papi-carne-grande.webp", ancho: 0.95, x: 0, cerca: 1.55, giro: 4 }],
   },
   {
     id: "pop-corn",
@@ -66,7 +66,7 @@ const PORTADA = [
     nota: "",
     boton: "Agregar", aviso: "El pedido llega en la fase 6",
     colores: { pared: "#1f5fbf", piso: "#2b6fd0", titulo: "#ffd75e", texto: "#ffffff", boton: "#ffd75e", textoBoton: "#0c2a5c" },
-    cosas: [{ foto: "popcorn-grande.webp", ancho: 0.72, x: 0, cerca: 1.54, giro: -4 }],
+    cosas: [{ foto: "popcorn-grande.webp", ancho: 0.88, x: 0, cerca: 1.54, giro: -4 }],
   },
   {
     id: "sorbeto",

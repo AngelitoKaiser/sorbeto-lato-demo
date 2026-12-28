@@ -14,14 +14,10 @@ El trabajo va en la rama `pruebas`; no se publica desde `main`.
 Para verla en la computadora, abre `index.html`.
 Si una foto nueva tiene fondo, `herramientas/recortar.py` explica cómo quitarlo.
 
-## Fotos provisionales
+## Fotos
 
-Son ilustraciones hasta tener la foto. Reemplázalas con el mismo nombre
-(formato WebP, fondo transparente, recortadas al borde del producto):
-
-- `alita-1.webp`, `alita-2.webp`, `alita-3.webp`: sin salsa; el color lo pone el código
-- `papas.webp`
-- `papi-carne-grande.webp`: envase cerrado, porque falta confirmar qué lleva
-- `popcorn-grande.webp`
+Son imágenes referenciales. Reemplázalas con el mismo nombre (formato WebP,
+fondo transparente, recortadas al borde del producto). Las alitas y el pomo van
+sin color: el del aderezo lo pone el código. Falta la foto de la gaseosa.
 
 El queso y la tapa del pan se sacaron de la foto de la hamburguesa sencilla.
