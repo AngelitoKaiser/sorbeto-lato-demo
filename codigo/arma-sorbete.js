@@ -185,9 +185,24 @@
     b.append(s.nombre);
     return b;
   });
+  const claveDe = (s) => (s.tipo === TIPOS[0] ? "sorbetesSencillos" : "sorbetesEspeciales");
   $(".agregar-sorbete").onclick = () => {
-    const s = sabores[elegido()];
-    avisar(`Sorbete ${s.tipo.uno.toLowerCase()} de ${tamano.replace("oz", " oz")}: ${s.nombre}. ${dinero(opcionDe(s).precio)}`);
+    const s = sabores[elegido()], p = { seccion: claveDe(s), opcion: tamano, sabor: s.nombre };
+    const r = lienzo.getBoundingClientRect(), lado = F * talla;
+    // Vuela una copia del vaso
+    const copia = document.createElement("canvas");
+    copia.width = copia.height = lado * dpr;
+    copia.getContext("2d").drawImage(lienzo, -(CX - lado / 2) * dpr, -(BASE - lado) * dpr);
+    agregarAlPedido(p, copia, { left: r.left + CX - lado / 2, top: r.top + BASE - lado, width: lado, height: lado });
+  };
+  // Desde el menú: abre con ese tipo y ese tamaño
+  window.elegirSorbete = (clave, id) => {
+    tamano = id;
+    if (claveDe(sabores[elegido()]) !== clave) irA(sabores.findIndex((s) => claveDe(s) === clave));
+    escribir(escrito, true);
+    marcar();
+    arrancar();
+    vistePortada();
   };
 
   /* ---------- Cambio de sabor ---------- */

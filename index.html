@@ -12,13 +12,14 @@
 <link rel="stylesheet" href="estilos/hamburguesa.css">
 <link rel="stylesheet" href="estilos/alitas.css">
 <link rel="stylesheet" href="estilos/sorbetes.css">
+<link rel="stylesheet" href="estilos/ventanas.css">
 </head>
 <body>
 <header class="barra">
   <p class="marca">Sorbeto Lato'<span>Así tal cual</span></p>
   <nav>
-    <button type="button" data-pendiente="El menú completo llega en la fase 6">Menú</button>
-    <button type="button" data-pendiente="El pedido llega en la fase 6">Pedido</button>
+    <button type="button" class="abrir-menu">Menú</button>
+    <button type="button" class="abrir-pedido">Pedido<b hidden></b></button>
   </nav>
 </header>
 
@@ -56,7 +57,7 @@
         <h2 id="armar-titulo">Hamburguesa por capas</h2>
         <p class="nota"></p>
         <div class="versiones" role="group" aria-label="Elige la hamburguesa"></div>
-        <button type="button" class="agregar" data-pendiente="El pedido llega en la fase 6"></button>
+        <button type="button" class="agregar agregar-hamburguesa"></button>
       </div>
     </div>
   </div>
@@ -104,18 +105,58 @@
   </div>
 </section>
 </main>
+
+<dialog class="hoja ventana-menu" aria-labelledby="menu-titulo">
+  <div class="ventana-cabeza"><h2 id="menu-titulo">Menú</h2><button type="button" class="cerrar" aria-label="Cerrar el menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
+  <div class="ventana-cuerpo"></div>
+  <button type="button" class="boton-grande menu-pie" hidden></button>
+</dialog>
+
+<dialog class="hoja ventana-pedido" aria-labelledby="pedido-titulo">
+  <div class="ventana-cabeza"><h2 id="pedido-titulo">Tu pedido</h2><button type="button" class="cerrar" aria-label="Cerrar el pedido"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
+  <div class="ventana-cuerpo">
+    <div class="carro">
+      <div class="deshacer" role="status" hidden><span></span><button type="button">Deshacer</button></div>
+      <ul class="pedido-lista"></ul>
+      <div class="nada-aun"><p>Todavía no agregas nada</p><button type="button" class="boton-grande ir-menu">Ver el menú</button></div>
+    </div>
+    <div class="empaque">
+      <div class="mesa"><div class="funda" aria-hidden="true">
+        <svg viewBox="0 0 200 216"><path d="M12 40 188 40 180 212 20 212Z" fill="#a9733c"/><path class="boca" d="M12 40 40 22 172 22 188 40Z" fill="#8a5a2b"/></svg>
+        <div class="dentro"></div>
+        <svg viewBox="0 0 200 216"><path d="M10 92 24 84 38 92 52 84 66 92 80 84 94 92 108 84 122 92 136 84 150 92 164 84 178 92 190 86 182 214 18 214Z" fill="#cf9a5c"/><path d="M10 92 40 96 44 214 18 214Z" fill="#b98447"/><g class="doblez"><path d="M9 34H191L188 130H12Z" fill="#cf9a5c"/><path d="M9 34H191L190 62H10Z" fill="#b98447"/><circle cx="100" cy="62" r="19" fill="#cf2a1e"/><path d="m91 62 7 7 12-14" fill="none" stroke="#fff6df" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+      </div></div>
+      <div class="empaque-fin">
+        <p class="boleta"></p>
+        <a class="boton-grande enviar" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+        <p class="nota sin-numero">Demo: aún no hay número guardado. WhatsApp te preguntará a quién enviarlo.</p>
+        <button type="button" class="texto-boton volver">Cambiar algo del pedido</button>
+        <button type="button" class="texto-boton otro-pedido" hidden>Empezar otro pedido</button>
+      </div>
+    </div>
+  </div>
+  <div class="pedido-pie">
+    <div class="modos" role="group" aria-label="¿Aquí o para llevar?"><button type="button" data-modo="local">Comer aquí</button><button type="button" data-modo="llevar">Para llevar</button></div>
+    <p class="nota recargo" hidden></p>
+    <p class="pedido-total">Total <b></b></p>
+    <button type="button" class="boton-grande empacar"></button>
+  </div>
+</dialog>
 <p class="aviso" role="status"></p>
 <p class="solo-lector" aria-live="polite"></p>
 
 <script src="datos/menu.js"></script>
+<script src="datos/local.js"></script>
 <script src="datos/portada.js"></script>
 <script src="datos/capas.js"></script>
 <script src="datos/tiempos.js"></script>
 <script src="codigo/sorbete.js"></script>
 <script src="codigo/alitas.js"></script>
+<script src="codigo/pedido.js"></script>
 <script src="codigo/portada.js"></script>
 <script src="codigo/hamburguesa.js"></script>
 <script src="codigo/arma-alitas.js"></script>
 <script src="codigo/arma-sorbete.js"></script>
+<script src="codigo/ventanas.js"></script>
 </body>
 </html>

@@ -4,6 +4,7 @@
 const MENU = {
   hamburguesas: {
     nombre: "Hamburguesas",
+    uno: "Hamburguesa",
     /* "capas" va de abajo hacia arriba, con los nombres de datos/capas.js.
        POR CONFIRMAR con el dueño: están armadas según las fotos de prueba.
        Cuando estén confirmadas, cambia capasConfirmadas a true. */
@@ -45,6 +46,7 @@ const MENU = {
   },
   papiCarne: {
     nombre: "Papi carne",
+    foto: "papi-carne-grande.webp",
     opciones: [
       { id: "pequena", nombre: "Pequeña", precio: 2.50 },
       { id: "grande",  nombre: "Grande",  precio: 3.50 },
@@ -52,6 +54,7 @@ const MENU = {
   },
   papasBacon: {
     nombre: "Papas bacon",
+    foto: "papas-bacon.webp",
     opciones: [
       { id: "pequena", nombre: "Pequeña", precio: 1.50 },
       { id: "grande",  nombre: "Grande",  precio: 3.50 },
@@ -59,6 +62,7 @@ const MENU = {
   },
   popCorn: {
     nombre: "Pop corn chicken",
+    foto: "popcorn-grande.webp",
     opciones: [
       { id: "pequena", nombre: "Pequeña", precio: 3.00 },
       { id: "grande",  nombre: "Grande",  precio: 5.00 },
@@ -66,10 +70,12 @@ const MENU = {
   },
   gaseosa: {
     nombre: "Gaseosa",
+    foto: "", // cuando exista: "gaseosa.webp"
     opciones: [{ id: "personal", nombre: "Personal", precio: 0.50 }],
   },
   sorbetesSencillos: {
     nombre: "Sorbetes sencillos",
+    uno: "Sorbete sencillo",
     opciones: [
       { id: "7oz",  nombre: "7 oz",  precio: 1.00 },
       { id: "12oz", nombre: "12 oz", precio: 1.50 },
@@ -98,6 +104,7 @@ const MENU = {
   },
   sorbetesEspeciales: {
     nombre: "Sorbetes especiales",
+    uno: "Sorbete especial",
     opciones: [
       { id: "7oz",  nombre: "7 oz",  precio: 1.25 },
       { id: "12oz", nombre: "12 oz", precio: 1.75 },
@@ -119,4 +126,5 @@ const MENU = {
   },
 };
 
-/* POR CONFIRMAR con el dueño: ingredientes y recargo para llevar. */
+/* POR CONFIRMAR con el dueño: ingredientes de las hamburguesas.
+   El recargo para llevar y el WhatsApp están en datos/local.js. */

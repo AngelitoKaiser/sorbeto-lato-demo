@@ -26,7 +26,7 @@
   function elegir(o) {
     version = o;
     botones.forEach((b, i) => b.setAttribute("aria-pressed", opciones[i] === o));
-    $(".agregar").textContent = `Agregar ${o.nombre.toLowerCase()} · ${dinero(o.precio)}`;
+    $(".agregar-hamburguesa").textContent = `Agregar ${o.nombre.toLowerCase()} · ${dinero(o.precio)}`;
 
     clearTimeout(reloj);
     reloj = puestas = 0;
@@ -131,6 +131,12 @@
     contar();
     if (puestas !== meta) reloj = setTimeout(avanzar, TIEMPOS.entreCapas * 1000);
   }
+
+  $(".agregar-hamburguesa").onclick = () => {
+    const copia = pila.cloneNode(true);
+    copia.querySelectorAll(".capa").forEach((c) => c.classList.add("puesta"));
+    agregarAlPedido({ seccion: "hamburguesas", opcion: version.id }, copia, pila.getBoundingClientRect());
+  };
 
   let pedido = 0;
   function alBajar() {

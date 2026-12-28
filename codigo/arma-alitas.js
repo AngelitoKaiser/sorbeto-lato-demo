@@ -117,13 +117,6 @@
     botonAgregar.textContent = si ? `Agregar ${total} alitas · ${dinero(opcion.precio)}` : "Baña todas para agregar";
   }
 
-  // "10 alitas con papas: 3 BBQ, 3 honey mustard, 3 maracuyá, 1 picante. $8.00"
-  function describir() {
-    const nombre = (n) => (n === n.toUpperCase() ? n : n.toLowerCase());
-    const partes = aderezos.map((a, k) => ({ n: cuantas(k), nombre: nombre(a.nombre) })).filter((x) => x.n).sort((a, b) => b.n - a.n || a.nombre.localeCompare(b.nombre, "es"));
-    return `${total} alitas con papas: ${partes.map((x) => `${x.n} ${x.nombre}`).join(", ")}. ${dinero(opcion.precio)}`;
-  }
-
   let precio = 0, cuadroPrecio = 0, metaPrecio = null;
   function contarPrecio(hasta) {
     if (hasta === metaPrecio) return;
@@ -214,7 +207,14 @@
     },
   };
   document.querySelectorAll("[data-atajo]").forEach((b) => (b.onclick = () => atajos[b.dataset.atajo]()));
-  botonAgregar.onclick = () => avisar(completo ? describir() : $(".faltan").textContent);
+  botonAgregar.onclick = () => {
+    if (!completo) return avisar($(".faltan").textContent);
+    // Vuela una copia de la bandeja tal como quedó
+    const y = zona.offsetTop, h = B.y + B.h - y, r = lienzo.getBoundingClientRect();
+    const copia = lienzoDe(B.w * dpr, h * dpr, (c) => c.drawImage(lienzo, -B.x * dpr, -y * dpr));
+    const producto = { seccion: "alitas", opcion: opcion.id, aderezos: Object.fromEntries(aderezos.map((a, k) => [a.nombre, cuantas(k)]).filter(([, n]) => n)) };
+    agregarAlPedido(producto, copia, { left: r.left + B.x, top: r.top + y, width: B.w, height: h });
+  };
 
   /* ---------- Medidas ---------- */
   let W = 0, H = 0, dpr = 1, calidad = 1, lentos = 0, B = { x: 0, y: 0, w: 1, h: 1 };

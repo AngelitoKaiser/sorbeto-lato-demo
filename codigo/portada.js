@@ -142,8 +142,9 @@ function ajustarNombre(lineas, partes, alto, hueco, W) {
     });
     if (c.ir !== "sorbetes") raiz.style.removeProperty("--barra");
     const a = $(".asoma");
-    a.classList.toggle("nada", !c.ir);
-    if (c.ir) { a.href = "#" + c.ir; a.querySelector("span").textContent = c.asoma; }
+    a.href = "#" + (c.ir || "");
+    a.querySelector("span").textContent = c.ir ? c.asoma : "Ver el menú completo";
+    a.onclick = c.ir ? null : (e) => { e.preventDefault(); abrirMenu(); };
   }
   // Los textos de la barra se oscurecen al salir de la portada
   const tenirBarra = () => $(".barra").classList.toggle("sobre-claro", scrollY > $(".asoma").offsetTop - 40);
@@ -266,7 +267,7 @@ function ajustarNombre(lineas, partes, alto, hueco, W) {
     if (e.key === "ArrowLeft") irA(destino - 1);
   });
 
-  /* ---------- Avisos de lo que aún no existe ---------- */
+  /* ---------- Avisos ---------- */
   let reloj;
   function avisar(texto) {
     const a = $(".aviso");
@@ -275,11 +276,21 @@ function ajustarNombre(lineas, partes, alto, hueco, W) {
     clearTimeout(reloj);
     reloj = setTimeout(() => a.classList.remove("visible"), 2200);
   }
-  document.querySelectorAll("[data-pendiente]").forEach((b) => (b.onclick = () => avisar(b.dataset.pendiente)));
+  // Lleva al cuarto y a la sección de abajo sin pasar por los demás
+  window.irASeccion = (ir) => {
+    cancelAnimationFrame(cuadro);
+    pos = destino = PORTADA.findIndex((p) => p.ir === ir);
+    pintar();
+    anunciar();
+    document.getElementById(ir).scrollIntoView();
+  };
   window.avisar = avisar;
   $(".pedir").onclick = () => {
     const c = cuartos[mod(destino)];
-    if (!c.botonBaja) return avisar(c.aviso);
+    if (!c.botonBaja) {
+      const k = c.cosas[0];
+      return agregarAlPedido({ seccion: c.seccion, opcion: c.opcion }, k.cae.cloneNode(true), k.cae.getBoundingClientRect());
+    }
     mostrarSeccion(c);
     if (c.ir === "alitas") elegirAlitas(c.opcion);
     document.getElementById(c.ir).scrollIntoView();

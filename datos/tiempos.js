@@ -27,6 +27,10 @@ const TIEMPOS = {
   brote: 0.65,            // los ingredientes salen del vaso
   flotar: 5,              // vaivén de los ingredientes
 
+  // Pedido
+  vuelo: 0.65,            // el producto vuela al carrito
+  empacarCada: 0.16,      // diferencia entre un producto y otro al caer en la funda
+
   // Siempre
   hojas: 11,              // vaivén de las sombras de hojas
 };

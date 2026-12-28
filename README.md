@@ -10,6 +10,7 @@ El trabajo va en la rama `pruebas`; no se publica desde `main`.
 | Capas de cada hamburguesa | `datos/menu.js` (`capas`) |
 | Aderezos (nombre, color, efecto, activo) | `datos/menu.js` (`aderezos`) |
 | Duración de las animaciones | `datos/tiempos.js` |
+| WhatsApp y recargo para llevar | `datos/local.js` |
 | Una foto | `fotos/`, con el mismo nombre y fondo transparente |
 
 Para verla en la computadora, abre `index.html`.
