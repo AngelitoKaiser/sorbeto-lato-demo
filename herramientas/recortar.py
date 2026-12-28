@@ -259,7 +259,27 @@ def ingrediente(nombre):
         guardar(limpiar_borde(parte, m), suavizar(m), f"ingrediente-{nombre}-{i}.webp", 260)
 
 
+def funda():
+    """Funda de papel en 3 fotos con el mismo encuadre: abierta, su cara de
+    adelante (tapa los productos que caen dentro) y cerrada."""
+    x0, y0, x1, y1 = 190, 100, 840, 950
+    # Borde de la boca, medido sobre la foto abierta
+    boca = [(190, 138), (243, 142), (357, 155), (423, 159), (463, 166), (557, 167), (677, 171), (729, 173), (678, 158), (792, 136), (840, 136)]
+    frente = np.zeros((1024, 1024), np.uint8)
+    cv2.fillPoly(frente, [np.array(boca + [(840, 1000), (190, 1000)], np.int32)], 255)
+    frente = nd.gaussian_filter(frente.astype(np.float32) / 255, 0.7)
+    for estado in ("abierta", "cerrada"):
+        rgb = leer(f"fotos/funda-{estado}.jpg")
+        dentro = nd.binary_fill_holes(mayor(rgb.max(2) - rgb.min(2) > 26))
+        rgb, alfa = limpiar_borde(rgb, dentro), suavizar(dentro)
+        corte = np.s_[y0:y1, x0:x1]
+        guardar(rgb[corte], alfa[corte], f"funda-{estado}.webp", 520, recortar=False)
+        if estado == "abierta":
+            guardar(rgb[corte], (alfa * frente)[corte], "funda-frente.webp", 520, recortar=False)
+
+
 TAREAS = {
+    "funda": funda,
     **{"sorbete-" + s: (lambda s=s: vaso_de_sabor(s)) for s in ["fresa", "mango"]},
     **{"ingrediente-" + s: (lambda s=s: ingrediente(s)) for s in ["fresa", "mango"]},
     "popcorn": lambda: fondo_blanco("fotos/popcorn.jpg", "popcorn-grande.webp", 900, hueco=256),

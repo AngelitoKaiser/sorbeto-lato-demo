@@ -23,7 +23,7 @@
     v.querySelector(".cerrar").onclick = () => v.close();
   }
   window.abrirMenu = () => abrir(menu);
-  function abrirPedido() { verEmpaque(false); abrir(carrito); pintarLista(); }
+  function abrirPedido() { verEmpaque(false); abrir(carrito); pintarLista(); traerFunda(); }
   $(".abrir-menu").onclick = abrirMenu;
   botonPedido.onclick = abrirPedido;
   $(".menu-pie").onclick = abrirPedido;
@@ -172,6 +172,14 @@
   /* ---------- Empaque ---------- */
   const mesa = $(".mesa"), funda = $(".funda"), dentro = $(".dentro"), enviar = $(".enviar");
   let vez = 0;
+  // Funda de papel: se carga la primera vez que se abre el pedido
+  let fundaLista = null;
+  const traerFunda = () => (fundaLista ||= Promise.all(["abierta", "frente", "cerrada"].map(async (n) => {
+    const foto = await fotoSuelta(`funda-${n}.webp`), l = $(".funda-" + n);
+    if (!foto) return;
+    l.width = foto.width; l.height = foto.height;
+    l.getContext("2d").drawImage(foto, 0, 0);
+  })));
   function verEmpaque(si) {
     vez++;
     carrito.classList.toggle("empacando", si);
@@ -195,7 +203,7 @@
       // Uno por unidad, hasta 9: más no se alcanzan a ver
       const unos = PEDIDO.productos.flatMap((p) => Array(Math.min(p.cantidad, 3)).fill(p)).slice(0, 9);
       const fotos = unos.map((p) => miniatura(p));
-      await Promise.all(fotos.map((f) => f.lista));
+      await Promise.all([traerFunda(), ...fotos.map((f) => f.lista)]);
       if (!seguir()) return;
       const alto = mesa.clientHeight, T = TIEMPOS.empacarCada * 1000;
       const caidas = fotos.map((f, i) => {

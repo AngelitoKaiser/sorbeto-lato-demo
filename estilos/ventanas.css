@@ -60,14 +60,16 @@ html:has(.hoja[open]) { overflow: hidden; }
 .empacando .empaque { display: flex; flex-direction: column; min-height: 100%; }
 .empacando .pedido-pie, .empacando .carro { display: none; }
 .mesa { flex: 1; min-height: 270px; max-height: 420px; position: relative; overflow: hidden; margin: 0 -16px; }
-.funda { position: absolute; left: 50%; bottom: 16px; width: 200px; height: 216px; margin-left: -100px; transform-origin: 50% 100%; }
-.funda svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.dentro { position: absolute; left: 50px; bottom: 50px; width: 100px; height: 100px; }
+.funda { position: absolute; left: 50%; bottom: 16px; width: 190px; aspect-ratio: 650 / 850; margin-left: -95px; transform-origin: 50% 100%; }
+.funda::before { content: ""; position: absolute; left: -6%; right: -10%; bottom: -2%; height: 12%; background: radial-gradient(closest-side, rgb(70 32 8 / .42), transparent); }
+.funda > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.dentro { position: absolute; left: 36px; top: 62px; width: 100px; height: 100px; }
 .dentro canvas { position: absolute; inset: 0; width: 100px; height: 100px; }
-.doblez { opacity: 0; transform: translateY(-34px) scaleY(.3); transform-origin: 50% 0; transition: transform .22s, opacity .1s; }
-.cerrada .doblez { opacity: 1; transform: none; }
+.funda-cerrada { opacity: 0; transition: opacity .12s; }
+.cerrada .funda-cerrada { opacity: 1; }
+.cerrada .funda-abierta, .cerrada .funda-frente { opacity: 0; transition: opacity .1s .1s; }
 .cerrada .dentro { visibility: hidden; }
-.cerrada .boca { visibility: hidden; }
+
 .boleta { white-space: pre-line; font-size: 16px; line-height: 1.45; padding: 16px; border-radius: 12px; background: #fff; overflow-wrap: anywhere; }
 .empaque-fin { display: grid; gap: 10px; opacity: 0; transform: translateY(24px); visibility: hidden; }
 .empacado .empaque-fin { opacity: 1; transform: none; visibility: visible; transition: opacity .3s, transform .3s cubic-bezier(.2,.8,.3,1); }
@@ -76,5 +78,5 @@ html:has(.hoja[open]) { overflow: hidden; }
 
 @media (prefers-reduced-motion: reduce) {
   .hoja[open] { animation: none; }
-  .doblez, .empacado .empaque-fin { transition: none; }
+  .funda > canvas, .empacado .empaque-fin { transition: none; }
 }
