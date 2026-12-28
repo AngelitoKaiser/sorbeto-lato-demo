@@ -8,6 +8,7 @@ El trabajo va en la rama `pruebas`; no se publica desde `main`.
 | Precios, sabores, productos | `datos/menu.js` |
 | Cuartos de la portada y sus colores | `datos/portada.js` |
 | Capas de cada hamburguesa | `datos/menu.js` (`capas`) |
+| Aderezos (nombre, color, efecto, activo) | `datos/menu.js` (`aderezos`) |
 | Duración de las animaciones | `datos/tiempos.js` |
 | Una foto | `fotos/`, con el mismo nombre y fondo transparente |
 

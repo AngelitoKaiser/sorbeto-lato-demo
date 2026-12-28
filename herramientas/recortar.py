@@ -161,9 +161,15 @@ def plato(ruta, nombre, ancho, izq, der, arriba, abajo):
 def papas_sueltas():
     """Las papas sin el plato, para que caigan en la bandeja."""
     rgb = leer("fotos/papas.jpg")
-    sat = cv2.cvtColor(rgb.astype(np.uint8), cv2.COLOR_RGB2HSV)[..., 1]
-    dentro = mayor(nd.binary_opening(nd.gaussian_filter(sat.astype(np.float32), 1.5) > 74, iterations=4))
-    dentro = nd.binary_fill_holes(nd.binary_closing(dentro, iterations=2))
+    amarillo = nd.gaussian_filter(rgb[..., 0] - rgb[..., 2], 1.5)  # el plato en sombra es casi gris
+    dentro = mayor(nd.binary_opening(amarillo > 68, iterations=3))
+    dentro = nd.binary_opening(nd.binary_fill_holes(nd.binary_closing(dentro, iterations=3)), iterations=5)
+    # Restos del plato en sombra pegados a la orilla
+    plato_ = nd.binary_opening(dentro & (amarillo / rgb.max(2) < 0.33), iterations=2)
+    et, _ = nd.label(plato_)
+    orilla = np.unique(et[nd.binary_dilation(~dentro, iterations=6)])
+    dentro &= ~nd.binary_dilation(np.isin(et, orilla[orilla > 0]), iterations=3)
+    dentro = mayor(nd.binary_opening(dentro, iterations=5))
     guardar(limpiar_borde(rgb, dentro), suavizar(dentro), "papas-sueltas.webp", 760)
 
 
@@ -176,7 +182,13 @@ def pomo():
     tam = nd.sum(np.ones_like(et), et, range(1, n + 1))
     dentro = ~np.isin(et, np.flatnonzero(tam > 9000) + 1)  # conserva el hueco de la tirita
     dentro = nd.gaussian_filter(dentro.astype(np.float32), 5) > 0.5
-    guardar(limpiar_borde(rgb, dentro), suavizar(dentro), "pomo.webp", 300)
+    # Sin la tapita ni su tirita, para que salga la salsa
+    y, x = np.mgrid[0:len(rgb), 0:len(rgb)].astype(np.float32)
+    dentro &= y > 298
+    dentro &= ~((y < 458) & (x > 1041 + (y - 298) * 0.2 + np.clip(y - 435, 0, 99) * 3))
+    dentro &= ~((y >= 458) & (y < 575) & (x > 1174))
+    dentro = mayor(dentro)
+    guardar(limpiar_borde(rgb, dentro), suavizar(dentro), "pomo.webp", 220)
 
 
 def alita(numero):

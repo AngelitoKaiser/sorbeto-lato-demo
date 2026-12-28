@@ -250,7 +250,13 @@
     reloj = setTimeout(() => a.classList.remove("visible"), 2200);
   }
   document.querySelectorAll("[data-pendiente]").forEach((b) => (b.onclick = () => avisar(b.dataset.pendiente)));
-  $(".pedir").onclick = () => avisar(cuartos[mod(destino)].aviso);
+  window.avisar = avisar;
+  $(".pedir").onclick = () => {
+    const c = cuartos[mod(destino)];
+    if (!c.ir) return avisar(c.aviso);
+    if (c.ir === "alitas") elegirAlitas(c.opcion);
+    document.getElementById(c.ir).scrollIntoView();
+  };
 
   /* ---------- A. Entrada ---------- */
   function preparar() {

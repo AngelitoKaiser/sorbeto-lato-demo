@@ -10,6 +10,7 @@
 <link rel="preload" href="fuentes/anton.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="estilos/portada.css">
 <link rel="stylesheet" href="estilos/hamburguesa.css">
+<link rel="stylesheet" href="estilos/alitas.css">
 </head>
 <body>
 <header class="barra">
@@ -58,6 +59,27 @@
     </div>
   </div>
 </section>
+
+<section class="banar" id="alitas" aria-labelledby="banar-titulo">
+  <div class="banar-cabeza">
+    <h2 id="banar-titulo">Arma tus alitas</h2>
+    <p class="faltan" role="status"></p>
+    <p class="banar-precio"></p>
+  </div>
+  <div class="cantidades" role="group" aria-label="¿Cuántas alitas?"></div>
+  <div class="bandeja">
+    <button type="button" class="de-cinco" hidden></button>
+    <div class="etiquetas" aria-hidden="true"></div>
+  </div>
+  <div class="pomos"></div>
+  <div class="atajos">
+    <button type="button" data-atajo="iguales">Todas iguales</button>
+    <button type="button" data-atajo="parejo">Repartir parejo</button>
+    <button type="button" data-atajo="sorpresa">Sorpréndeme</button>
+  </div>
+  <button type="button" class="agregar agregar-alitas"></button>
+  <canvas class="banar-lienzo" aria-hidden="true"></canvas>
+</section>
 </main>
 <p class="aviso" role="status"></p>
 <p class="solo-lector" aria-live="polite"></p>
@@ -70,5 +92,6 @@
 <script src="codigo/alitas.js"></script>
 <script src="codigo/portada.js"></script>
 <script src="codigo/hamburguesa.js"></script>
+<script src="codigo/arma-alitas.js"></script>
 </body>
 </html>

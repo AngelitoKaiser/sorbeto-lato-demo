@@ -141,7 +141,7 @@
     const f = (-r.top + H * 0.12) / recorrido;
     meta = Math.max(0, Math.min(capas.length, Math.ceil(f * capas.length)));
     if (!reloj && meta !== puestas) avanzar();
-    barra.classList.toggle("sobre-claro", r.top < 40 && r.bottom > 40);
+    barra.classList.toggle("sobre-claro", r.top < 40);
   }
   addEventListener("scroll", () => { pedido ||= requestAnimationFrame(alBajar); }, { passive: true });
   addEventListener("resize", () => {

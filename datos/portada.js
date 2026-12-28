@@ -30,7 +30,7 @@ const PORTADA = [
     seccion: "alitas", opcion: "6",
     descripcion: "6 alitas con papas",
     nota: "Con el aderezo que elijas",
-    boton: "Elegir aderezo", aviso: "Arma tus alitas llega en la fase 4",
+    boton: "Elegir aderezo", ir: "alitas",
     colores: { pared: "#f4b41a", piso: "#f9c036", titulo: "#1d5136", texto: "#123523", boton: "#1d5136", textoBoton: "#fff4d2" },
     cosas: [
       { foto: "papas.webp", ancho: 0.80, x: 0.09, cerca: 1.27, giro: 6 },

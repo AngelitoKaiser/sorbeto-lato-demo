@@ -31,7 +31,17 @@ const MENU = {
       { id: "20", nombre: "20 alitas", precio: 15.00 },
       { id: "30", nombre: "30 alitas", precio: 20.00 },
     ],
-    aderezos: ["BBQ", "Honey mustard", "Picante", "Maracuyá"],
+    /* Aderezos de "Arma tus alitas".
+       corto   nombre para las etiquetas y botones
+       color   de la salsa, el pomo y el fondo
+       efecto  "gotea", "hilo", "humo", "salpica" o "" (ninguno)
+       activo  false = no aparece (por ejemplo, si se acabó) */
+    aderezos: [
+      { nombre: "BBQ",           corto: "BBQ",      color: "#682110", efecto: "gotea",   activo: true },
+      { nombre: "Honey mustard", corto: "Honey",    color: "#efb118", efecto: "hilo",    activo: true },
+      { nombre: "Picante",       corto: "Picante",  color: "#d8260b", efecto: "humo",    activo: true },
+      { nombre: "Maracuyá",      corto: "Maracuyá", color: "#ff8412", efecto: "salpica", activo: true },
+    ],
   },
   papiCarne: {
     nombre: "Papi carne",

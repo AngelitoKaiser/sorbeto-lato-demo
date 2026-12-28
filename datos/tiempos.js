@@ -16,6 +16,12 @@ const TIEMPOS = {
   entreCapas: 0.09,       // espera entre capas si bajas muy rápido
   scrollPorCapa: 0.32,    // cuánto hay que bajar por capa (0.32 = un tercio de pantalla)
 
+  // Arma tus alitas
+  caidaAlita: 0.38,       // lo que tarda cada alita en caer a la bandeja
+  entreAlitas: 0.05,      // diferencia entre una y otra
+  banoAlita: 0.34,        // la salsa la cubre de arriba a abajo
+  repetirBano: 0.17,      // cada cuánto baña otra si dejas presionado +
+
   // Siempre
   hojas: 11,              // vaivén de las sombras de hojas
 };
