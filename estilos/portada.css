@@ -6,7 +6,7 @@
 html { overscroll-behavior: none; }
 body {
   font-family: Bricolage, system-ui, sans-serif;
-  color: var(--texto); background: var(--pared);
+  color: var(--texto); background: var(--piso, var(--pared));
   -webkit-tap-highlight-color: transparent;
 }
 button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; touch-action: manipulation; }

@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="estilos/portada.css">
 <link rel="stylesheet" href="estilos/hamburguesa.css">
 <link rel="stylesheet" href="estilos/alitas.css">
+<link rel="stylesheet" href="estilos/sorbetes.css">
 </head>
 <body>
 <header class="barra">
@@ -41,9 +42,10 @@
   <p class="demo">Demo: imágenes referenciales</p>
 </section>
 
-<a class="asoma" href="#hamburguesa">Baja y arma tu hamburguesa <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></a>
+<a class="asoma" href="#hamburguesa"><span></span> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></a>
 
-<section class="armar" id="hamburguesa" aria-labelledby="armar-titulo">
+<!-- Debajo de la portada solo se ve la sección del cuarto elegido -->
+<section class="armar seccion" id="hamburguesa" aria-labelledby="armar-titulo">
   <div class="fija">
     <div class="fondo"><div class="hojas"></div></div>
     <div class="contenido">
@@ -60,7 +62,7 @@
   </div>
 </section>
 
-<section class="banar" id="alitas" aria-labelledby="banar-titulo">
+<section class="banar seccion" id="alitas" hidden aria-labelledby="banar-titulo">
   <div class="banar-cabeza">
     <h2 id="banar-titulo">Arma tus alitas</h2>
     <p class="faltan" role="status"></p>
@@ -68,6 +70,7 @@
   </div>
   <div class="cantidades" role="group" aria-label="¿Cuántas alitas?"></div>
   <div class="bandeja">
+    <button type="button" class="limpiar" hidden>Limpiar</button>
     <button type="button" class="de-cinco" hidden></button>
     <div class="etiquetas" aria-hidden="true"></div>
   </div>
@@ -79,6 +82,22 @@
   </div>
   <button type="button" class="agregar agregar-alitas"></button>
   <canvas class="banar-lienzo" aria-hidden="true"></canvas>
+</section>
+
+<section class="sorber seccion" id="sorbetes" aria-labelledby="sorber-titulo" hidden>
+  <div class="escena"><div class="pisos"></div></div>
+  <canvas class="sorber-lienzo" aria-hidden="true"></canvas>
+  <div class="sorber-panel">
+    <div class="sorber-datos">
+      <h2 id="sorber-titulo"></h2>
+      <p class="nota"></p>
+      <p class="sorber-precio"></p>
+    </div>
+    <div class="tamanos" role="group" aria-label="Tamaño"></div>
+    <div class="tipos" role="group" aria-label="Tipo de sorbete"></div>
+    <div class="sabores" role="group" aria-label="Sabor"></div>
+    <button type="button" class="agregar agregar-sorbete"></button>
+  </div>
 </section>
 </main>
 <p class="aviso" role="status"></p>
@@ -93,5 +112,6 @@
 <script src="codigo/portada.js"></script>
 <script src="codigo/hamburguesa.js"></script>
 <script src="codigo/arma-alitas.js"></script>
+<script src="codigo/arma-sorbete.js"></script>
 </body>
 </html>

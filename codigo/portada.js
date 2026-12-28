@@ -1,3 +1,17 @@
+/* Nombre gigante: cada línea se estira o se angosta hasta caber a lo ancho */
+function ajustarNombre(lineas, partes, alto, hueco, W) {
+  lineas.forEach((l, i) => {
+    l.textContent = partes[i] || "";
+    l.style.transform = "none";
+    const ancho = l.offsetWidth || 1, ideal = (W * 0.94) / ancho;
+    const fx = Math.min(ideal, partes.length > 1 ? 1.7 : 1.25);
+    // Una palabra muy larga baja un poco de altura para no quedar flaquísima
+    const fy = Math.min(1, Math.max(0.72, ideal / 0.72));
+    l.style.top = i * (alto + hueco) + alto * (1 - fy) * 0.6 - alto * 0.17 * fy + "px";
+    l.style.transform = `translateX(${(W - ancho * fx) / 2}px) scale(${fx},${fy})`;
+  });
+}
+
 (() => {
   const $ = (s) => document.querySelector(s);
   const escena = $(".escena"), pisos = $(".pisos"), raiz = document.documentElement;
@@ -56,12 +70,12 @@
     const cosas = p.cosas.map((c) => {
       const caja = crear("cosa", escena), sombra = crear("sombra", caja), cae = crear("cae", caja);
       caja.style.zIndex = Math.round(c.cerca * 100); // lo cercano tapa a lo lejano
-      let canita;
+      let canita, lienzo, bebida;
       if (c.sorbete) {
         const vaso = crear("vaso", cae);
         foto("vaso.webp", vaso);
-        const lienzo = crear("", vaso, "canvas");
-        const bebida = foto("sorbete.webp", document.createElement("div"));
+        lienzo = crear("", vaso, "canvas");
+        bebida = foto("sorbete.webp", document.createElement("div"));
         cargas.push(cargas.at(-1).then(() => pintarBebida(lienzo, bebida, c.sorbete)));
         canita = foto("canita.webp", crear("ventana", vaso));
       } else if (c.alitas) {
@@ -70,7 +84,7 @@
         const fotos = c.alitas.map((a) => foto(a.foto, aparte));
         cargas.push(Promise.all(cargas.slice(desde)).then(() => pintarAlitas(lienzo, fotos, c)));
       } else foto(c.foto, cae);
-      return { ...c, caja, sombra, cae, canita };
+      return { ...c, caja, sombra, cae, canita, lienzo, bebida };
     });
     const listo = Promise.all(cargas.slice(inicio));
     const opcion = MENU[p.seccion].opciones.find((o) => o.id === p.opcion);
@@ -102,13 +116,7 @@
       c.titulo.style.fontSize = alto / 0.86 + "px";
       c.titulo.style.width = W + "px";
       c.titulo.style.top = Math.max(H * 0.105, 74) + "px";
-      c.lineas.forEach((l, i) => {
-        l.textContent = partes[i] || "";
-        l.style.transform = "none";
-        const ancho = l.offsetWidth || 1, fx = Math.min((W * 0.94) / ancho, partes.length > 1 ? 1.7 : 1.25);
-        l.style.top = i * (alto + hueco) - alto * 0.17 + "px";
-        l.style.transform = `translateX(${(W - ancho * fx) / 2}px) scaleX(${fx})`;
-      });
+      ajustarNombre(c.lineas, partes, alto, hueco, W);
 
       for (const k of c.cosas) {
         const w = k.ancho * u, esVaso = !!k.sorbete;
@@ -123,6 +131,23 @@
     }
     pintar();
   }
+
+  // Debajo de la portada va solo la sección del cuarto que se está viendo
+  function mostrarSeccion(c) {
+    document.querySelectorAll(".seccion").forEach((s) => {
+      const oculta = s.id !== c.ir;
+      if (s.hidden === oculta) return;
+      s.hidden = oculta;
+      if (!oculta) s.dispatchEvent(new Event("mostrar"));
+    });
+    if (c.ir !== "sorbetes") raiz.style.removeProperty("--barra");
+    const a = $(".asoma");
+    a.classList.toggle("nada", !c.ir);
+    if (c.ir) { a.href = "#" + c.ir; a.querySelector("span").textContent = c.asoma; }
+  }
+  // Los textos de la barra se oscurecen al salir de la portada
+  const tenirBarra = () => $(".barra").classList.toggle("sobre-claro", scrollY > $(".asoma").offsetTop - 40);
+  addEventListener("scroll", tenirBarra, { passive: true });
 
   /* ---------- Cámara ---------- */
   let pos = 0, destino = 0, visto = -1, cuadro = 0;
@@ -163,7 +188,7 @@
     $(".descripcion").textContent = c.descripcion;
     $(".nota").textContent = c.nota;
     textoBoton.textContent = c.boton;
-    const v = { pared: c.colores.pared, texto: c.colores.texto, boton: c.colores.boton, "texto-boton": c.colores.textoBoton };
+    const v = { pared: c.colores.pared, piso: c.colores.piso, texto: c.colores.texto, boton: c.colores.boton, "texto-boton": c.colores.textoBoton };
     for (const k in v) raiz.style.setProperty("--" + k, v[k]);
     $("meta[name=theme-color]").content = c.colores.pared;
     puntos.forEach((p, j) => p.setAttribute("aria-current", i === j));
@@ -171,6 +196,7 @@
 
   function anunciar() {
     const c = cuartos[mod(destino)];
+    mostrarSeccion(c);
     $(".solo-lector").textContent = `${c.descripcion}, ${c.precio}`;
   }
 
@@ -253,9 +279,21 @@
   window.avisar = avisar;
   $(".pedir").onclick = () => {
     const c = cuartos[mod(destino)];
-    if (!c.ir) return avisar(c.aviso);
+    if (!c.botonBaja) return avisar(c.aviso);
+    mostrarSeccion(c);
     if (c.ir === "alitas") elegirAlitas(c.opcion);
     document.getElementById(c.ir).scrollIntoView();
+  };
+
+  // El cuarto Sorbeto toma el sabor y el tamaño que se eligieron abajo
+  window.vestirSorbeto = ({ pared, piso, tinta, claro, colores, extra, precio, descripcion, nota }) => {
+    const c = cuartos.find((x) => x.ir === "sorbetes"), k = c.cosas.find((x) => x.sorbete);
+    Object.assign(c, { precio, descripcion, nota, colores: { pared, piso, titulo: tinta, texto: tinta, boton: tinta, textoBoton: claro } });
+    c.pared.style.setProperty("--c-pared", pared);
+    c.piso.style.setProperty("--c-piso", piso);
+    c.titulo.style.setProperty("--c-titulo", tinta);
+    c.listo.then(() => pintarBebida(k.lienzo, k.bebida, colores, extra));
+    if (cuartos[visto] === c) escribir(visto);
   };
 
   /* ---------- A. Entrada ---------- */
@@ -294,6 +332,7 @@
     return animaciones;
   }
 
+  mostrarSeccion(cuartos[0]);
   medir();
   addEventListener("resize", medir);
   const tope = (ms) => new Promise((r) => setTimeout(r, ms));

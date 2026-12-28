@@ -8,14 +8,18 @@
      cerca  1.3 = al fondo, 1.7 = adelante (lo de adelante se mueve más)
    Caen en el orden en que están escritas.
 
+   "ir" es la sección que aparece debajo de ese cuarto (hamburguesa,
+   alitas o sorbetes) y "asoma", el texto que invita a bajar.
+
    "titulo" puede ir en dos palabras: en el celular salen en dos líneas. */
 const PORTADA = [
   {
     id: "completa",
-    titulo: ["COMPLETA"],
+    titulo: ["HAMBURGUESA"],
     seccion: "hamburguesas", opcion: "completa",
     descripcion: "Hamburguesa completa",
     nota: "Ingredientes por confirmar",
+    ir: "hamburguesa", asoma: "Baja y arma tu hamburguesa",
     boton: "Agregar", aviso: "El pedido llega en la fase 6",
     colores: { pared: "#cf2a1e", piso: "#dc3526", titulo: "#ffc42e", texto: "#fff4dd", boton: "#ffc42e", textoBoton: "#4a0d08" },
     cosas: [
@@ -30,7 +34,8 @@ const PORTADA = [
     seccion: "alitas", opcion: "6",
     descripcion: "6 alitas con papas",
     nota: "Con el aderezo que elijas",
-    boton: "Elegir aderezo", ir: "alitas",
+    ir: "alitas", asoma: "Baja y arma tus alitas", botonBaja: true,
+    boton: "Elegir aderezo",
     colores: { pared: "#f4b41a", piso: "#f9c036", titulo: "#1d5136", texto: "#123523", boton: "#1d5136", textoBoton: "#fff4d2" },
     cosas: [
       { foto: "papas.webp", ancho: 0.80, x: 0.09, cerca: 1.27, giro: 6 },
@@ -74,7 +79,8 @@ const PORTADA = [
     seccion: "sorbetesEspeciales", opcion: "12oz",
     descripcion: "Especial de 12 oz",
     nota: "Sabor: Chocomenta",
-    boton: "Elegir sabor", aviso: "Los tamaños y sabores llegan en la fase 5",
+    ir: "sorbetes", asoma: "Baja y arma tu sorbete", botonBaja: true,
+    boton: "Elegir sabor",
     colores: { pared: "#8bd9bf", piso: "#9be3cb", titulo: "#4a2519", texto: "#36180f", boton: "#4a2519", textoBoton: "#eafff7" },
     cosas: [
       { sorbete: ["#58c9a2", "#5b2f20"], ancho: 0.94, x: 0, cerca: 1.52, giro: 3 },

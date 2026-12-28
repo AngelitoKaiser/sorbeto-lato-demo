@@ -86,6 +86,7 @@
     $(".faltan").textContent = f === 0 ? "¡Todas bañadas!" : f === 1 ? "Te falta 1 por bañar" : `Te faltan ${f} por bañar`;
     contarPrecio(opcion.precio);
     [...$(".cantidades").children].forEach((b, i) => b.setAttribute("aria-pressed", opciones[i] === opcion));
+    $(".limpiar").hidden = !listas;
     botonCinco.hidden = total < DESDE_GRUPOS;
     botonCinco.textContent = deCinco ? "De 5 en 5" : "De 1 en 1";
     aderezos.forEach((a, k) => {
@@ -185,6 +186,7 @@
     return p;
   });
 
+  $(".limpiar").onclick = () => aplicar(aderezos.map(() => 0));
   botonCinco.onclick = () => { deCinco = !deCinco; actualizar(); };
 
   const A = aderezos.length;
@@ -217,6 +219,8 @@
   /* ---------- Medidas ---------- */
   let W = 0, H = 0, dpr = 1, calidad = 1, lentos = 0, B = { x: 0, y: 0, w: 1, h: 1 };
   function medir() {
+    if (!seccion.clientWidth) return; // está oculta
+    if (!W) alitas.forEach((a) => (a.nueva = true));
     W = seccion.clientWidth; H = seccion.clientHeight;
     dpr = Math.min(devicePixelRatio || 1, W > 600 ? 1.5 : 2) * calidad;
     lienzo.width = W * dpr; lienzo.height = H * dpr;
@@ -559,6 +563,7 @@
 
   /* ---------- Inicio ---------- */
   window.elegirAlitas = (id) => elegir(opciones.find((o) => o.id === id));
+  seccion.addEventListener("mostrar", medir);
   window.addEventListener("resize", () => { if (seccion.clientWidth !== W || seccion.clientHeight !== H) medir(); });
   $(".pomos").addEventListener("scroll", medir, { passive: true });
   sinMovimiento.addEventListener("change", arrancar);

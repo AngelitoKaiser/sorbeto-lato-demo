@@ -1,7 +1,7 @@
 (() => {
   const $ = (s) => document.querySelector(s);
   const seccion = $(".armar"), contenido = $(".armar .contenido"), pila = $(".pila"), lista = $(".lista");
-  const numero = $(".numero"), digitos = $(".numero span"), apoyo = $(".apoyo"), barra = $(".barra");
+  const numero = $(".numero"), digitos = $(".numero span"), apoyo = $(".apoyo");
   const sinMovimiento = matchMedia("(prefers-reduced-motion: reduce)");
   const { opciones, capasConfirmadas } = MENU.hamburguesas;
   const dinero = (n) => "$" + n.toFixed(2);
@@ -135,16 +135,18 @@
   let pedido = 0;
   function alBajar() {
     pedido = 0;
+    if (seccion.hidden) return;
     const r = seccion.getBoundingClientRect();
     const recorrido = maximo * TIEMPOS.scrollPorCapa * H;
     // La primera capa cae apenas la sección llena la pantalla
     const f = (-r.top + H * 0.12) / recorrido;
     meta = Math.max(0, Math.min(capas.length, Math.ceil(f * capas.length)));
     if (!reloj && meta !== puestas) avanzar();
-    barra.classList.toggle("sobre-claro", r.top < 40);
   }
   addEventListener("scroll", () => { pedido ||= requestAnimationFrame(alBajar); }, { passive: true });
+  seccion.addEventListener("mostrar", () => { medir(); alBajar(); });
   addEventListener("resize", () => {
+    if (seccion.hidden) return;
     if (contenido.clientWidth === W && contenido.clientHeight === H) return;
     capas.forEach((c) => { if (c.anim?.playState === "finished" && c.anim.playbackRate < 0) { c.anim.cancel(); c.anim = null; } });
     medir();

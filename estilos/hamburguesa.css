@@ -4,6 +4,9 @@
 }
 .asoma svg { width: 18px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 
+.asoma.nada { visibility: hidden; }
+[hidden] { display: none !important; }
+
 .armar { position: relative; margin-bottom: -1px; color: #4a0d08; background: #f3dcae; }
 /* El fondo cubre también lo que se destapa al esconderse la barra del navegador */
 .fija { position: sticky; top: 0; height: 100lvh; overflow: hidden; }
@@ -60,7 +63,7 @@
   .lista li { font-size: 14px; padding: 4px 8px; }
 }
 
-.barra.sobre-claro { color: #4a0d08; }
+.barra.sobre-claro { color: var(--barra, #4a0d08); }
 
 @media (min-width: 760px) {
   .ficha-armar { left: 32px; right: auto; bottom: 32px; width: 340px; padding: 0; }

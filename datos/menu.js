@@ -75,8 +75,23 @@ const MENU = {
       { id: "12oz", nombre: "12 oz", precio: 1.50 },
       { id: "16oz", nombre: "16 oz", precio: 2.00 },
     ],
-    sabores: ["Mango", "Coco", "Fresa", "Chocolate", "Piña", "Ron pasa",
-      "Menta", "Chicle", "Mora", "Maracuyá", "Durazno"],
+    /* colores  de la bebida; con dos, suben en espiral
+       extra    "trocitos" (Oreo) o "hilos" (Nutella); se puede omitir
+       fondo    color de la pantalla
+       activo   false = no aparece */
+    sabores: [
+      { nombre: "Mango", colores: ["#ff9d1c"], fondo: "#ffc766", activo: true },
+      { nombre: "Coco", colores: ["#fffaf0"], fondo: "#d3a87c", activo: true },
+      { nombre: "Fresa", colores: ["#f4536f"], fondo: "#ffb0bd", activo: true },
+      { nombre: "Chocolate", colores: ["#74412a"], fondo: "#c9915f", activo: true },
+      { nombre: "Piña", colores: ["#ffdf4a"], fondo: "#fff2ad", activo: true },
+      { nombre: "Ron pasa", colores: ["#e2c293"], fondo: "#93513f", activo: true },
+      { nombre: "Menta", colores: ["#62d1a4"], fondo: "#c0f0dc", activo: true },
+      { nombre: "Chicle", colores: ["#ff86c3"], fondo: "#ffd0e8", activo: true },
+      { nombre: "Mora", colores: ["#8a2f78"], fondo: "#cf95c6", activo: true },
+      { nombre: "Maracuyá", colores: ["#ffb914"], fondo: "#ffe37c", activo: true },
+      { nombre: "Durazno", colores: ["#ffa67c"], fondo: "#ffd8c2", activo: true },
+    ],
   },
   sorbetesEspeciales: {
     nombre: "Sorbetes especiales",
@@ -85,9 +100,19 @@ const MENU = {
       { id: "12oz", nombre: "12 oz", precio: 1.75 },
       { id: "16oz", nombre: "16 oz", precio: 2.25 },
     ],
-    sabores: ["Chocomenta", "Nutella", "Galak", "Oreo", "Piña coco",
-      "Chocomora", "Frutichicle", "Maracumango", "Mango coco",
-      "Caramel salad", "Maracucoco"],
+    sabores: [
+      { nombre: "Chocomenta", colores: ["#58c9a2", "#5b2f20"], fondo: "#8bd9bf", activo: true },
+      { nombre: "Nutella", colores: ["#b57a4e"], extra: "hilos", fondo: "#e2b888", activo: true },
+      { nombre: "Galak", colores: ["#fff2d2"], fondo: "#e3b968", activo: true },
+      { nombre: "Oreo", colores: ["#efe9e2"], extra: "trocitos", fondo: "#4b5263", activo: true },
+      { nombre: "Piña coco", colores: ["#ffdf4a", "#fffaf0"], fondo: "#f3bf3a", activo: true },
+      { nombre: "Chocomora", colores: ["#9a3f88", "#4f2a1c"], fondo: "#cfa0c7", activo: true },
+      { nombre: "Frutichicle", colores: ["#ff7fae"], fondo: "#ffb9a6", activo: true },
+      { nombre: "Maracumango", colores: ["#ffc21a", "#ff7f1a"], fondo: "#ffdb70", activo: true },
+      { nombre: "Mango coco", colores: ["#ff9d1c", "#fffaf0"], fondo: "#ffb65a", activo: true },
+      { nombre: "Caramel salad", colores: ["#cf8a3e"], fondo: "#f1cd9c", activo: true },
+      { nombre: "Maracucoco", colores: ["#ffb914", "#fffaf0"], fondo: "#f7ce57", activo: true },
+    ],
   },
 };
 

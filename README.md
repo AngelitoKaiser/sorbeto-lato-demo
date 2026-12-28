@@ -5,7 +5,7 @@ El trabajo va en la rama `pruebas`; no se publica desde `main`.
 
 | Quiero cambiar… | Archivo |
 |---|---|
-| Precios, sabores, productos | `datos/menu.js` |
+| Precios, productos, sabores y sus colores | `datos/menu.js` |
 | Cuartos de la portada y sus colores | `datos/portada.js` |
 | Capas de cada hamburguesa | `datos/menu.js` (`capas`) |
 | Aderezos (nombre, color, efecto, activo) | `datos/menu.js` (`aderezos`) |
