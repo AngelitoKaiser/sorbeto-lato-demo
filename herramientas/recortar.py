@@ -262,6 +262,27 @@ def ingrediente(nombre):
         guardar(limpiar_borde(parte, m), suavizar(m), f"ingrediente-{nombre}-{i}.webp", 260)
 
 
+def gaseosa(archivo, ancho):
+    """Botella sobre fondo blanco o transparente, sin la sombra del piso."""
+    im = Image.open(ORIGEN / "fotos" / archivo).convert("RGBA")
+    if im.height < 1000:
+        im = im.resize((im.width * 2, im.height * 2), Image.LANCZOS)
+    a = np.asarray(im).astype(np.float32)
+    alfa = a[..., 3:] / 255
+    rgb = a[..., :3] * alfa + 255 * (1 - alfa)
+    if alfa.min() < 0.5:  # ya viene sin fondo: el vidrio del cuello es casi transparente
+        gris = np.ptp(a[..., :3], axis=2) < 25
+        piso = np.arange(len(a))[:, None] > len(a) * 0.9
+        dentro = mayor((alfa[..., 0] > 0.08) & ~(piso & gris & (alfa[..., 0] < 0.95)))
+        dentro = nd.binary_fill_holes(nd.binary_closing(dentro, iterations=8))
+    else:
+        et, _ = nd.label(rgb.min(2) > 244)
+        orillas = np.unique(np.concatenate([et[0], et[-1], et[:, 0], et[:, -1]]))
+        dentro = mayor(~np.isin(et, orillas[orillas > 0]))
+    dentro = nd.binary_opening(dentro, iterations=6)
+    guardar(limpiar_borde(rgb, dentro), suavizar(dentro), f"{Path(archivo).stem}.webp", ancho)
+
+
 def funda():
     """Funda de papel en 3 fotos con el mismo encuadre: abierta, su cara de
     adelante (tapa los productos que caen dentro) y cerrada."""
@@ -287,6 +308,9 @@ INGREDIENTES = ["fresa", "mango", "caramelo", "galleta", "chocolate-blanco", "av
                 "durazno", "menta", "pasas", "pina", "chocolate", "coco"]
 
 TAREAS = {
+    "gaseosa-fanta": lambda: gaseosa("gaseosa-fanta.jpg", 160),
+    "gaseosa-fioravanti": lambda: gaseosa("gaseosa-fioravanti.png", 240),
+    "gaseosa-sprite": lambda: gaseosa("gaseosa-sprite.png", 200),
     "funda": funda,
     **{"sorbete-" + s: (lambda s=s: vaso_de_sabor(s)) for s in VASOS},
     **{"ingrediente-" + s: (lambda s=s: ingrediente(s)) for s in INGREDIENTES},

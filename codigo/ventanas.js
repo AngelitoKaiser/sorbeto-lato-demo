@@ -84,6 +84,30 @@
     MENU[seccion].opciones.forEach((o) => g.append(renglon(seccion, o, () => (alTocar ? alTocar(o) : PEDIDO.agregar({ seccion, opcion: o.id })), !alTocar)));
     return g;
   }
+  // Gaseosas: cada una con su foto; al tocarla se agrega
+  function gaseosas() {
+    const g = crear("section", "grupo"), { nombre, opciones, sabores } = MENU.gaseosa;
+    g.append(crear("h3", "", nombre));
+    for (const o of opciones) {
+      const fila = crear("div", "botellas"), precio = crear("p", "botellas-precio");
+      precio.append(crear("span", "", o.nombre), crear("b", "", dinero(o.precio)));
+      for (const s of sabores.filter((x) => x.activo)) {
+        const p = { seccion: "gaseosa", opcion: o.id, sabor: s.nombre }, b = crear("button", "botella"), n = crear("b", "cuenta");
+        n.setAttribute("aria-hidden", "true");
+        b.setAttribute("aria-label", `Agregar ${PEDIDO.completo(p)}, ${dinero(o.precio)}`);
+        b.append(porTurno(p), crear("span", "", s.nombre), n);
+        b.onclick = () => PEDIDO.agregar(p);
+        cuentas.push(() => {
+          const c = PEDIDO.productos.find((x) => PEDIDO.huella(x) === PEDIDO.huella(p))?.cantidad || 0;
+          n.classList.toggle("hay", c > 0);
+          n.textContent = c || "+";
+        });
+        fila.append(b);
+      }
+      g.append(precio, fila);
+    }
+    return g;
+  }
   const activos = (lista) => lista.filter((x) => x.activo).map((x) => x.nombre).join(", ");
   function armarMenu() {
     const cuerpo = $(".ventana-menu .ventana-cuerpo");
@@ -95,7 +119,7 @@
       ...["papiCarne", "papasBacon", "popCorn"].map((s) => grupo(MENU[s].nombre, s, { seccion: s })),
       sorbete("sorbetesSencillos"),
       sorbete("sorbetesEspeciales"),
-      grupo("Gaseosa", "gaseosa", { seccion: "gaseosa" }),
+      gaseosas(),
       crear("p", "nota demo-nota", "Demo: imágenes referenciales"),
     );
     pintar();
@@ -128,7 +152,7 @@
       texto.append(crear("p", "que-precio", dinero(PEDIDO.precio(p) * p.cantidad)));
       const boton = (signo, etiqueta, n) => {
         const b = crear("button", "", signo);
-        b.setAttribute("aria-label", `${etiqueta} ${PEDIDO.nombre(p)}`);
+        b.setAttribute("aria-label", `${etiqueta} ${PEDIDO.completo(p)}`);
         b.dataset.foco = clave + signo;
         b.onclick = () => { cambiarCantidad(p, n()); enfocar(clave + signo); };
         return b;
@@ -154,7 +178,7 @@
     $(".menu-pie").textContent = `Ver pedido (${n}) · ${dinero(PEDIDO.total())}`;
 
     deshacer.hidden = !quitado;
-    if (quitado) deshacer.querySelector("span").textContent = `Quitaste ${PEDIDO.nombre(quitado.p)}`;
+    if (quitado) deshacer.querySelector("span").textContent = `Quitaste ${PEDIDO.completo(quitado.p)}`;
     if (carrito.open) pintarLista(); // cerrado no: dibujar las fotos trabaría el vuelo
     carrito.classList.toggle("vacio", !hay);
     document.querySelectorAll("[data-modo]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.modo === PEDIDO.modo));

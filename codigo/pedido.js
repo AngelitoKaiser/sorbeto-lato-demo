@@ -13,7 +13,7 @@ const PEDIDO = (() => {
   function valido(p) {
     const o = opcionDe(p);
     if (!o || !(p.cantidad > 0)) return false;
-    if (p.seccion.startsWith("sorbetes")) return MENU[p.seccion].sabores.some((s) => s.nombre === p.sabor && s.activo);
+    if (MENU[p.seccion].sabores) return MENU[p.seccion].sabores.some((s) => s.nombre === p.sabor && s.activo);
     if (p.seccion !== "alitas") return true;
     const suma = Object.entries(p.aderezos || {}).reduce((t, [n, c]) => (MENU.alitas.aderezos.some((a) => a.nombre === n && a.activo) ? t + c : NaN), 0);
     return suma === parseInt(o.id, 10);
@@ -42,6 +42,7 @@ const PEDIDO = (() => {
     if (!p.aderezos) return "";
     return Object.entries(p.aderezos).filter(([, n]) => n).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "es")).map(([a, n]) => `${n} ${minuscula(a)}`).join(", ");
   }
+  const completo = (p) => nombre(p) + (p.sabor ? ": " + p.sabor : "");
   const precio = (p) => opcionDe(p).precio;
   const unidades = () => productos.reduce((t, p) => t + p.cantidad, 0);
   const subtotal = () => productos.reduce((t, p) => t + precio(p) * p.cantidad, 0);
@@ -61,7 +62,7 @@ const PEDIDO = (() => {
   }
 
   return {
-    dinero, nombre, detalle, precio, unidades, total, recargo, mensaje, huella,
+    dinero, nombre, detalle, completo, precio, unidades, total, recargo, mensaje, huella,
     get productos() { return productos; },
     get modo() { return modo; },
     set modo(m) { modo = m; cambio(); },
@@ -120,14 +121,19 @@ function miniatura(p, turno) { // turno: promesa que hay que esperar antes de di
       pintarBebida(t, bebida, s.colores, s.extra, 300);
       for (const f of [t, vaso]) c.drawImage(f, -14, -18, N * 1.13, N * 1.13);
     } else {
-      const f = MENU[p.seccion].foto && (await fotoSuelta(MENU[p.seccion].foto));
+      const nombre = MENU[p.seccion].foto || MENU[p.seccion].sabores?.find((x) => x.nombre === p.sabor)?.foto, f = nombre && (await fotoSuelta(nombre));
       if (f) return centrar(f, Math.min(N, (N * f.width) / f.height));
-      // Sin foto: un vaso de gaseosa sencillo, sin marca
-      c.fillStyle = "#cf2a1e";
-      c.beginPath(); c.moveTo(62, 66); c.lineTo(158, 66); c.lineTo(146, 204); c.lineTo(74, 204); c.fill();
-      c.fillStyle = "#fff6df"; c.fillRect(65, 104, 90, 30);
-      c.fillStyle = "#4a0d08"; c.fillRect(54, 54, 112, 14);
-      c.strokeStyle = "#4a0d08"; c.lineWidth = 8; c.beginPath(); c.moveTo(112, 56); c.lineTo(124, 14); c.stroke();
+      // Sin foto: una botella sencilla, sin marca
+      const s = MENU[p.seccion].sabores?.find((x) => x.nombre === p.sabor) || { color: "#4a0d08", tapa: "#cf2a1e" };
+      const botella = new Path2D("M97 30h26v14c0 22 24 30 24 58v26c0 10-6 14-6 24s6 14 6 24v22c0 9-5 14-12 14H85c-7 0-12-5-12-14v-22c0-10 6-14 6-24s-6-14-6-24v-26c0-28 24-36 24-58z");
+      c.fillStyle = "#f3f0ea"; c.fill(botella);
+      c.save(); c.clip(botella);
+      c.fillStyle = s.color; c.fillRect(0, 72, N, N);
+      c.fillStyle = s.tapa; c.fillRect(0, 106, N, 38);
+      c.fillStyle = "rgb(255 255 255 / .22)"; c.fillRect(84, 0, 9, N);
+      c.fillStyle = "rgb(0 0 0 / .16)"; c.fillRect(134, 0, 20, N);
+      c.restore();
+      c.fillStyle = s.tapa; c.beginPath(); c.roundRect(94, 8, 32, 20, 4); c.fill();
     }
   };
   l.lista = turno ? turno.then(dibujar) : dibujar();

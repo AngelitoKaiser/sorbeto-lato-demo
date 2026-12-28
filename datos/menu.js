@@ -70,8 +70,15 @@ const MENU = {
   },
   gaseosa: {
     nombre: "Gaseosa",
-    foto: "", // cuando exista: "gaseosa.webp"
     opciones: [{ id: "personal", nombre: "Personal", precio: 0.50 }],
+    /* Las que se pueden elegir. "foto" va en /fotos/; con foto: "" se dibuja
+       una botella sin marca del "color" indicado. activo: false = se acabó. */
+    sabores: [
+      { nombre: "Coca-Cola",        foto: "",                        color: "#2a0f0a", tapa: "#d3221b", activo: true },
+      { nombre: "Fanta naranja",    foto: "gaseosa-fanta.webp",      color: "#ff7a12", tapa: "#1c9a4b", activo: true },
+      { nombre: "Fioravanti fresa", foto: "gaseosa-fioravanti.webp", color: "#e8385a", tapa: "#d81e50", activo: true },
+      { nombre: "Sprite",           foto: "gaseosa-sprite.webp",     color: "#dfeee4", tapa: "#1c9a4b", activo: true },
+    ],
   },
   sorbetesSencillos: {
     nombre: "Sorbetes sencillos",
