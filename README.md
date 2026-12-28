@@ -7,6 +7,7 @@ El trabajo va en la rama `pruebas`; no se publica desde `main`.
 |---|---|
 | Precios, sabores, productos | `datos/menu.js` |
 | Cuartos de la portada y sus colores | `datos/portada.js` |
+| Capas de cada hamburguesa | `datos/menu.js` (`capas`) |
 | Duración de las animaciones | `datos/tiempos.js` |
 | Una foto | `fotos/`, con el mismo nombre y fondo transparente |
 
@@ -22,3 +23,5 @@ Son ilustraciones hasta tener la foto. Reemplázalas con el mismo nombre
 - `papas.webp`
 - `papi-carne-grande.webp`: envase cerrado, porque falta confirmar qué lleva
 - `popcorn-grande.webp`
+
+El queso y la tapa del pan se sacaron de la foto de la hamburguesa sencilla.

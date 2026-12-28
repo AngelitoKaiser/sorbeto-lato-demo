@@ -1,6 +1,6 @@
 """Recorta las fotos originales y las guarda livianas en /fotos/.
 
-Uso:  pip install pillow numpy scipy
+Uso:  pip install pillow numpy scipy opencv-python-headless
       python herramientas/recortar.py CARPETA_DE_ORIGINALES [completa vaso ...]
 
 Solo hace falta si cambias una foto que tiene fondo. Si tu foto nueva ya
@@ -8,6 +8,7 @@ tiene fondo transparente, guárdala en /fotos/ con el mismo nombre y listo.
 """
 import sys
 from pathlib import Path
+import cv2
 import numpy as np
 from PIL import Image
 from scipy import ndimage as nd
@@ -45,17 +46,18 @@ def mayor(m):
     return et == 1 + np.argmax(nd.sum(m, et, range(1, n + 1)))
 
 
-def fondo_blanco(ruta, nombre, ancho):
+def fondo_blanco(ruta, nombre, ancho, desde=0.0, hueco=246):
     rgb = leer(ruta)
+    rgb = rgb[int(len(rgb) * desde):]  # "desde": ignora lo de más arriba
     et, _ = nd.label(rgb.min(2) > 238)
     orillas = np.unique(np.concatenate([et[0], et[-1], et[:, 0], et[:, -1]]))
     dentro = mayor(~np.isin(et, orillas[orillas > 0]))
     # Huecos blancos encerrados entre ingredientes
-    cerca = nd.distance_transform_edt(dentro) < 70
-    et, n = nd.label((rgb.min(2) > 246) & dentro & cerca)
+    cerca = nd.distance_transform_edt(dentro) < (70 if hueco > 240 else 250)
+    et, n = nd.label((rgb.min(2) > hueco) & dentro & cerca)
     tam = nd.sum(np.ones_like(et), et, range(1, n + 1))
     for k in np.flatnonzero(tam > 40) + 1:
-        dentro &= ~nd.binary_dilation(et == k, iterations=2)
+        dentro &= ~nd.binary_dilation(et == k, iterations=2 if hueco > 240 else 6)
     guardar(limpiar_borde(rgb, dentro), suavizar(dentro), nombre, ancho)
 
 
@@ -111,10 +113,53 @@ def canita():
     guardar(limpiar_borde(rgb, dentro), suavizar(dentro), "canita.webp", 60)
 
 
+def rellenar(rgb, hueco):
+    return cv2.inpaint(rgb.astype(np.uint8), hueco.astype(np.uint8), 9, cv2.INPAINT_TELEA).astype(np.float32)
+
+
+def sencilla():
+    """Foto de la sencilla y conversores de coordenadas (0 a 950) a píxeles."""
+    rgb = leer("fotos/Hamburguesa-sencilla.jpeg")[360:1750, 280:1780]
+    y, x = np.mgrid[0:rgb.shape[0], 0:rgb.shape[1]].astype(np.float32) * 950 / 1500
+    hsv = cv2.cvtColor(rgb.astype(np.uint8), cv2.COLOR_RGB2HSV)
+    return rgb, x, y, hsv
+
+
+def tapa():
+    """Tapa del pan: sale de la sencilla, donde se ve casi de lado."""
+    rgb, x, y, hsv = sencilla()
+    borde = np.interp(x, [78, 95, 300, 560, 840, 866], [288, 299, 304, 308, 311, 300])
+    dentro = nd.binary_fill_holes(mayor((rgb.min(2) < 225) & (y < borde)))
+    dentro &= (x > 77) & (x < 866)
+    verde = (hsv[..., 0] > 23) & (hsv[..., 0] < 85) & (hsv[..., 1] > 50)
+    hueco = nd.binary_dilation(verde & (y > 255), iterations=16) & nd.binary_dilation(dentro, iterations=16)
+    guardar(limpiar_borde(rellenar(rgb, hueco), dentro), suavizar(dentro), "tapa.webp", 800)
+
+
+def queso():
+    """Queso derretido de la sencilla; la parte tapada por el tomate se completa."""
+    rgb, x, y, hsv = sencilla()
+    h, s, v = hsv[..., 0], hsv[..., 1], hsv[..., 2]
+    amarillo = (h > 10) & (h < 30) & (s > 165) & (v > 150) & (y > 440) & (y < 618) & (x > 160)
+    amarillo = mayor(nd.binary_opening(amarillo, iterations=3))
+    amarillo = nd.binary_fill_holes(nd.binary_closing(amarillo, iterations=6))
+    cara = ((x - 466) / 300) ** 2 + ((y - 482) / 40) ** 2 < 1  # cara de arriba
+    dentro = nd.binary_opening(amarillo | cara, iterations=6)
+    relleno = np.median(rgb[amarillo], 0) * np.clip(1.12 - (y[..., None] - 442) / 420, .9, 1.12)
+    mezcla = nd.gaussian_filter(nd.binary_erosion(amarillo, iterations=8).astype(np.float32), 4)[..., None]
+    guardar(limpiar_borde(rgb * mezcla + relleno * (1 - mezcla), dentro), suavizar(dentro), "queso.webp", 800)
+
+
 TAREAS = {
     "completa": lambda: fondo_blanco("fotos/Hamburguesa-completa.jpeg", "completa.webp", 1000),
-    "tomate": lambda: fondo_blanco("fotos/Tomate.jpeg", "tomate.webp", 480),
-    "lechuga": lambda: fondo_blanco("fotos/Lechuga.jpeg", "lechuga.webp", 480),
+    "tomate": lambda: fondo_blanco("fotos/Tomate.jpeg", "tomate.webp", 760),
+    "lechuga": lambda: fondo_blanco("fotos/Lechuga.jpeg", "lechuga.webp", 800),
+    "base": lambda: fondo_blanco("fotos/pan.jpeg", "base.webp", 800, 0.52),
+    "carne": lambda: fondo_blanco("fotos/hamburguesa.jpeg", "carne.webp", 800),
+    "huevo": lambda: fondo_blanco("fotos/Huevo-frito.jpeg", "huevo.webp", 800),
+    "tocino": lambda: fondo_blanco("fotos/Tocino.jpeg", "tocino.webp", 800, hueco=205),
+    "tapa": tapa,
+    "queso": queso,
     "vaso": vaso,
     "sorbete": sorbete,
     "canita": canita,

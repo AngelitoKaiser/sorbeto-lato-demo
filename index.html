@@ -9,6 +9,7 @@
 <link rel="icon" href="data:,">
 <link rel="preload" href="fuentes/anton.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="estilos/portada.css">
+<link rel="stylesheet" href="estilos/hamburguesa.css">
 </head>
 <body>
 <header class="barra">
@@ -19,10 +20,11 @@
   </nav>
 </header>
 
-<main class="portada" aria-roledescription="carrusel" aria-label="Productos">
+<main>
+<section class="portada" aria-roledescription="carrusel" aria-label="Productos">
   <div class="escena"><div class="pisos"></div></div>
 
-  <section class="ficha">
+  <div class="ficha">
     <div class="datos">
       <p class="precio"></p>
       <h1 class="descripcion"></h1>
@@ -34,17 +36,39 @@
       <button type="button" class="flecha" data-paso="1" aria-label="Producto siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8"/></svg></button>
     </div>
     <button type="button" class="pedir"><span></span></button>
-  </section>
+  </div>
   <p class="demo">Demo: imágenes referenciales</p>
+</section>
+
+<a class="asoma" href="#hamburguesa">Baja y arma tu hamburguesa <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></a>
+
+<section class="armar" id="hamburguesa" aria-labelledby="armar-titulo">
+  <div class="fija">
+    <div class="fondo"><div class="hojas"></div></div>
+    <div class="contenido">
+      <p class="numero" aria-hidden="true"><span></span></p>
+      <div class="pila" aria-hidden="true"><div class="apoyo"></div></div>
+      <ol class="lista" aria-label="Capas, de arriba hacia abajo" reversed></ol>
+      <div class="ficha-armar">
+        <h2 id="armar-titulo">Hamburguesa por capas</h2>
+        <p class="nota"></p>
+        <div class="versiones" role="group" aria-label="Elige la hamburguesa"></div>
+        <button type="button" class="agregar" data-pendiente="El pedido llega en la fase 6"></button>
+      </div>
+    </div>
+  </div>
+</section>
 </main>
 <p class="aviso" role="status"></p>
 <p class="solo-lector" aria-live="polite"></p>
 
 <script src="datos/menu.js"></script>
 <script src="datos/portada.js"></script>
+<script src="datos/capas.js"></script>
 <script src="datos/tiempos.js"></script>
 <script src="codigo/sorbete.js"></script>
 <script src="codigo/alitas.js"></script>
 <script src="codigo/portada.js"></script>
+<script src="codigo/hamburguesa.js"></script>
 </body>
 </html>

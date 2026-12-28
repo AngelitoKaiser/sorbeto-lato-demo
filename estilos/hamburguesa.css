@@ -1,0 +1,68 @@
+.asoma {
+  position: relative; display: flex; justify-content: center; align-items: center; gap: 6px; height: 34px;
+  background: #f3dcae; color: #4a0d08; font-weight: 700; font-size: 15px; text-decoration: none;
+}
+.asoma svg { width: 18px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+
+.armar { position: relative; margin-bottom: -1px; color: #4a0d08; background: #f3dcae; }
+/* El fondo cubre también lo que se destapa al esconderse la barra del navegador */
+.fija { position: sticky; top: 0; height: 100lvh; overflow: hidden; }
+.contenido { position: relative; height: 100svh; min-height: 460px; }
+.fondo {
+  position: absolute; inset: 0; overflow: hidden;
+  background:
+    linear-gradient(rgb(243 220 174 / .78), rgb(243 220 174 / .78)),
+    url(../fotos/pared-textura.webp) 0 0 / 512px, #f3dcae;
+}
+.fondo::before {
+  content: ""; position: absolute; inset: 0;
+  background:
+    linear-gradient(transparent 0 54%, rgb(120 60 10 / .16) 60%, rgb(120 60 10 / .05) 60.2%, transparent 78%),
+    radial-gradient(90% 50% at 30% 30%, rgb(255 255 255 / .35), transparent);
+}
+.fondo .hojas { opacity: .13; }
+
+.numero { position: absolute; left: 0; top: max(10.5svh, 76px); font: 400 100px/1 Anton, Impact, sans-serif; color: #cf2a1e; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.numero span { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+
+.pila { position: absolute; }
+.capa { position: absolute; bottom: 0; left: 0; width: 100%; height: 0; visibility: hidden; }
+.capa.puesta { visibility: visible; }
+.capa img { position: absolute; bottom: 0; display: block; transform-origin: 50% 100%; }
+/* Sombra que cada capa deja sobre la de abajo */
+.capa::before {
+  content: ""; position: absolute; left: 11%; right: 11%; bottom: calc(var(--w) * -.03); height: calc(var(--w) * .13);
+  background: radial-gradient(closest-side, rgb(40 10 0 / .6), transparent);
+}
+.apoyo { position: absolute; left: 2%; right: -2%; bottom: calc(var(--w) * -.06); height: calc(var(--w) * .17); background: radial-gradient(closest-side, rgb(70 25 0 / .6), rgb(70 25 0 / .25) 55%, transparent); transform: scale(.4); opacity: 0; transition: transform .3s, opacity .3s; }
+.apoyo.lista-sombra { transform: none; opacity: 1; }
+
+.lista { position: absolute; list-style: none; padding: 0; right: 12px; width: 94px; display: flex; flex-direction: column; gap: 2px; }
+.lista li { font-size: 15px; line-height: 1; padding: 6px 9px; border-radius: 8px; opacity: .5; transition: opacity .2s, background-color .2s, color .2s; }
+.lista li.puesta { opacity: 1; }
+.lista li.actual { background: #4a0d08; color: #fff1d3; font-weight: 700; }
+
+.ficha-armar { position: absolute; inset: auto 0 0; padding: 0 16px calc(env(safe-area-inset-bottom) + 14px); }
+.ficha-armar h2 { font-size: 17px; line-height: 1.2; }
+.ficha-armar .nota { font-size: 14px; }
+.versiones { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0; }
+.versiones button {
+  min-height: 44px; padding: 4px 11px; border-radius: 12px; background: #fff6df; font-size: 15px; line-height: 1.05;
+  display: flex; justify-content: space-between; align-items: center; gap: 6px; text-align: left;
+}
+.versiones b { font-variant-numeric: tabular-nums; }
+.versiones [aria-pressed=true] { background: #cf2a1e; color: #fff; }
+.agregar { width: 100%; min-height: 52px; border-radius: 16px; background: #4a0d08; color: #ffe9c0; font-size: 18px; font-weight: 700; }
+.agregar:active { transform: translateY(2px); }
+
+@media (max-height: 700px) and (max-width: 759px) {
+  .lista { gap: 0; }
+  .lista li { font-size: 14px; padding: 4px 8px; }
+}
+
+.barra.sobre-claro { color: #4a0d08; }
+
+@media (min-width: 760px) {
+  .ficha-armar { left: 32px; right: auto; bottom: 32px; width: 340px; padding: 0; }
+  .lista { right: 12vw; width: 130px; }
+}

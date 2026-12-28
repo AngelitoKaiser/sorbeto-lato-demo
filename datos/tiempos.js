@@ -11,6 +11,11 @@ const TIEMPOS = {
   regreso: 0.35,          // si sueltas antes de tiempo
   soltarParaCambiar: 0.2, // cuánto hay que arrastrar (0.2 = 20% de la pantalla)
 
+  // C. Hamburguesa por capas
+  caidaCapa: 0.42,        // lo que tarda una capa en caer y asentarse
+  entreCapas: 0.09,       // espera entre capas si bajas muy rápido
+  scrollPorCapa: 0.32,    // cuánto hay que bajar por capa (0.32 = un tercio de pantalla)
+
   // Siempre
   hojas: 11,              // vaivén de las sombras de hojas
 };

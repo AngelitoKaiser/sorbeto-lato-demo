@@ -235,6 +235,7 @@
 
   document.querySelectorAll("[data-paso]").forEach((b) => (b.onclick = () => irA(destino + +b.dataset.paso)));
   addEventListener("keydown", (e) => {
+    if (scrollY > innerHeight / 2) return; // la portada ya no está a la vista
     if (e.key === "ArrowRight") irA(destino + 1);
     if (e.key === "ArrowLeft") irA(destino - 1);
   });

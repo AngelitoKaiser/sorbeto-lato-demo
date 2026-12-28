@@ -3,7 +3,7 @@
 @font-face { font-family: Bricolage; src: url(../fuentes/bricolage-700.woff2) format("woff2"); font-weight: 700; font-display: swap; }
 
 * { box-sizing: border-box; margin: 0; }
-html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+html { overscroll-behavior: none; }
 body {
   font-family: Bricolage, system-ui, sans-serif;
   color: var(--texto); background: var(--pared);
@@ -30,6 +30,7 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 /* ---------- Escena ----------
    Solo el piso usa perspectiva 3D. Pared, nombre y comida son capas
    planas que se mueven a distinta velocidad: más liviano en el celular. */
+.portada { position: relative; height: calc(100svh - 34px); min-height: 460px; }
 .escena {
   position: absolute; inset: 0; z-index: 0; overflow: hidden;
   touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab;

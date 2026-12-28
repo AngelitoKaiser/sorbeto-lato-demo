@@ -4,11 +4,19 @@
 const MENU = {
   hamburguesas: {
     nombre: "Hamburguesas",
+    /* "capas" va de abajo hacia arriba, con los nombres de datos/capas.js.
+       POR CONFIRMAR con el dueño: están armadas según las fotos de prueba.
+       Cuando estén confirmadas, cambia capasConfirmadas a true. */
+    capasConfirmadas: false,
     opciones: [
-      { id: "sencilla",  nombre: "Sencilla",           precio: 1.50 },
-      { id: "con-huevo", nombre: "Sencilla con huevo", precio: 1.75 },
-      { id: "doble",     nombre: "Doble carne",        precio: 2.25 },
-      { id: "completa",  nombre: "Completa",           precio: 3.50 },
+      { id: "sencilla", nombre: "Sencilla", precio: 1.50,
+        capas: ["base", "carne", "queso", "tomate", "lechuga", "tapa"] },
+      { id: "con-huevo", nombre: "Sencilla con huevo", precio: 1.75,
+        capas: ["base", "carne", "queso", "huevo", "tomate", "lechuga", "tapa"] },
+      { id: "doble", nombre: "Doble carne", precio: 2.25,
+        capas: ["base", "carne", "queso", "carne", "queso", "tomate", "lechuga", "tapa"] },
+      { id: "completa", nombre: "Completa", precio: 3.50,
+        capas: ["base", "lechuga", "carne", "queso", "huevo", "tocino", "tomate", "lechuga", "tapa"] },
     ],
   },
   alitas: {
