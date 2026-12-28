@@ -1,10 +1,11 @@
 /* ARMA TU SORBETE
-   El vaso se queda en el centro. Al cambiar de sabor pasa el cuarto por
-   detrás y el color nuevo sube dentro del vaso, al mismo ritmo que el dedo. */
+   Al cambiar de sabor el vaso nuevo entra de lado, el anterior sale, y el
+   color sube desde abajo. Todo sigue al dedo. Los ingredientes flotan a
+   distinta profundidad. Un sabor sin foto usa el vaso pintado por código. */
 (() => {
   const $ = (s) => seccion.querySelector(s);
   const seccion = document.querySelector(".sorber");
-  const escena = $(".escena"), pisos = $(".pisos"), lienzo = $(".sorber-lienzo"), g = lienzo.getContext("2d"), panel = $(".sorber-panel");
+  const escena = $(".sorber-escena"), subida = $(".subida"), lienzo = $(".sorber-lienzo"), g = lienzo.getContext("2d"), panel = $(".sorber-panel");
   const sinMovimiento = matchMedia("(prefers-reduced-motion: reduce)");
   const dinero = (n) => "$" + n.toFixed(2);
 
@@ -19,41 +20,60 @@
   const sabores = TIPOS.flatMap((tipo) => tipo.menu.sabores.filter((s) => s.activo).map((s) => {
     const f = rgb(s.fondo), luz = f[0] * 0.299 + f[1] * 0.587 + f[2] * 0.114;
     const oscura = aHex(mezclar(f, [38, 12, 4], 0.86)), clara = "#fff6df";
-    return { ...s, tipo, pared: s.fondo, piso: aHex(mezclar(f, [255, 255, 255], 0.13)), tinta: luz > 120 ? oscura : clara, claro: luz > 120 ? clara : oscura };
+    return { ...s, tipo, pared: s.fondo, piso: aHex(mezclar(f, [255, 255, 255], 0.13)), suave: aHex(mezclar(f, [255, 255, 255], luz > 120 ? 0.42 : 0.2)), tinta: luz > 120 ? oscura : clara, claro: luz > 120 ? clara : oscura };
   }));
   const N = sabores.length, mod = (i) => ((i % N) + N) % N;
 
   /* ---------- Estado ---------- */
   // "actual" se ve; "otro" es el que está entrando, y "avance" va de 0 a 1
-  let actual = Math.max(0, sabores.findIndex((s) => s.nombre === "Chocomenta")), otro = null, sentido = 1, avance = 0, siguiente = null;
+  let actual = Math.max(0, sabores.findIndex((s) => s.nombre === "Fresa")), otro = null, sentido = 1, avance = 0, siguiente = null;
   let tamano = "12oz", escrito = -1, tipoVisto = null;
   const TALLA = { "7oz": 0.74, "12oz": 0.87, "16oz": 1 };
   const elegido = () => (siguiente ?? (otro !== null && meta === 1 ? otro : actual));
   const opcionDe = (s) => s.tipo.menu.opciones.find((o) => o.id === tamano);
 
-  /* ---------- Cuartos: solo hacen falta dos ---------- */
+  /* ---------- Escenas: solo hacen falta dos, la que está y la que entra ---------- */
   const crear = (clase, padre, etiqueta = "div") => {
     const el = document.createElement(etiqueta);
     if (clase) el.className = clase;
     padre.append(el);
     return el;
   };
+  // Dónde flota cada ingrediente. x: fracción del ancho; y: del alto libre;
+  // cerca: lo que está más adelante se mueve más
+  const LUGARES = [
+    { x: 0.89, y: 0.60, ancho: 0.21, cerca: 1.5, giro: 12 },
+    { x: 0.10, y: 0.80, ancho: 0.18, cerca: 1.35, giro: -14 },
+    { x: 0.86, y: 0.27, ancho: 0.16, cerca: 1.15, giro: 24 },
+    { x: 0.13, y: 0.13, ancho: 0.11, cerca: 0.75, giro: -30, clase: " atras lejos" },
+    { x: 0.70, y: 0.93, ancho: 0.12, cerca: 0.85, giro: 40, clase: " atras lejos" },
+  ];
   const cuartos = [0, 1].map(() => {
-    const pared = crear("pared", escena), piso = crear("piso", pisos), titulo = crear("titulo", escena);
-    pared.style.zIndex = 1;
-    titulo.style.zIndex = 2;
-    crear("hojas", pared);
-    crear("hojas", piso);
-    return { pared, piso, titulo, lineas: [crear("", titulo, "span"), crear("", titulo, "span")], sabor: -1 };
+    const titulo = crear("titulo", escena);
+    return { titulo, lineas: [crear("", titulo, "span"), crear("", titulo, "span")], sabor: -1,
+      piezas: LUGARES.map((l, i) => {
+        const caja = crear("pieza" + (l.clase || ""), escena), img = crear("", caja, "img");
+        img.alt = "";
+        img.draggable = false;
+        img.style.setProperty("--t", TIEMPOS.flotar * (0.8 + i * 0.13) + "s");
+        img.style.animationDelay = -i * 1.7 + "s";
+        img.onload = () => (caja.hidden = false);
+        img.onerror = () => (caja.hidden = true);
+        caja.hidden = true;
+        return { ...l, caja, img };
+      }) };
   });
 
   function vestir(c, i) {
     if (c.sabor === i) return;
     c.sabor = i;
-    const s = sabores[i];
-    c.pared.style.setProperty("--c-pared", s.pared);
-    c.piso.style.setProperty("--c-piso", s.piso);
-    c.titulo.style.setProperty("--c-titulo", s.tinta);
+    const s = sabores[i], de = s.ingredientes || [];
+    c.titulo.style.setProperty("--c-titulo", s.suave);
+    c.piezas.forEach((p, k) => {
+      p.caja.hidden = true;
+      p.img.removeAttribute("src");
+      if (de.length) p.img.src = ruta(`ingrediente-${de[k % de.length]}-${k + 1}.webp`);
+    });
     nombrar(c);
   }
   function nombrar(c) {
@@ -66,17 +86,27 @@
     ajustarNombre(c.lineas, partes, alto, hueco, W);
   }
 
+  // brote: 0 = los ingredientes están dentro del vaso, 1 = en su lugar
+  let brote = 0;
   function moverCuartos() {
-    const quieta = avance === 0 || otro === null;
+    const quieta = avance === 0 || otro === null, arriba = Math.max(H * 0.1, 72), libre = BASE - arriba;
     cuartos.forEach((c, i) => {
-      const ver = i === 0 || !quieta;
-      for (const el of [c.pared, c.piso, c.titulo]) el.classList.toggle("a-la-vista", ver);
-      if (!ver) return;
-      const lejos = (i ? sentido : 0) - sentido * avance;
-      c.pared.style.transform = `translate3d(${lejos * W}px,0,0)`;
-      c.piso.style.transform = `translate3d(${lejos * W}px,0,0) rotateX(90deg)`;
-      c.titulo.style.transform = `translate3d(${lejos * W * 1.12}px,0,0)`;
+      const lejos = quieta ? i : (i ? sentido : 0) - sentido * avance, ver = i === 0 || !quieta;
+      c.titulo.style.opacity = ver ? Math.max(0, 1 - Math.abs(lejos) * 1.4) : 0;
+      c.titulo.style.transform = `translate3d(${lejos * W * 0.55}px,0,0)`;
+      const sale = 1 - (1 - (i ? 1 : brote)) ** 3;
+      for (const p of c.piezas) {
+        const ancho = p.ancho * Math.min(W, libre), cx = W / 2 + (p.x - 0.5) * Math.min(W, libre * 1.5);
+        const x = CX + (cx - CX) * sale + lejos * W * p.cerca, y = BASE - F * 0.55 + (arriba + libre * p.y - BASE + F * 0.55) * sale;
+        p.caja.style.width = ancho + "px";
+        p.caja.style.opacity = ver ? Math.min(1, sale * 1.5) * Math.max(0, 1 - Math.abs(lejos) * 0.8) : 0;
+        p.caja.style.transform = `translate3d(${x - ancho / 2}px,${y - ancho / 2}px,0) rotate(${p.giro + lejos * 60 + (1 - sale) * 120}deg) scale(${0.3 + 0.7 * sale})`;
+      }
     });
+    seccion.style.setProperty("--fondo-a", sabores[actual].pared);
+    if (!quieta) seccion.style.setProperty("--fondo-b", sabores[otro].pared);
+    // 74% de su propio alto = justo fuera de la pantalla, por abajo
+    subida.style.transform = `translate3d(0,${quieta ? 100 : 74.1 - 100 * avance}%,0)`;
     const mitad = Math.abs(avance - 0.5);
     $(".sorber-datos").style.opacity = quieta ? 1 : Math.min(1, Math.max(0, (mitad - 0.08) / 0.3));
     escribir(!quieta && avance > 0.5 ? otro : actual);
@@ -173,6 +203,7 @@
   }
   function terminarPaso() {
     if (otro !== null && meta === 1) { actual = otro; cuartos.reverse(); }
+    vecinos();
     otro = null; avance = 0; dura = 0; meta = 0;
     moverCuartos();
     if (siguiente !== null) {
@@ -191,15 +222,22 @@
       return;
     }
     if (i === actual) return;
+    if (!listaLa(i)) {
+      // Su foto aún no llega: se espera un momento y se cambia
+      pendiente = i;
+      return void traer(i).then(() => { if (pendiente === i) { pendiente = null; irA(i, hacia); } });
+    }
+    pendiente = null;
     preparar(i, hacia || (i > actual ? 1 : -1));
     if (sinMovimiento.matches) { meta = 1; avance = 1; terminarPaso(); marcar(); arrancar(); return; }
     soltarHacia(1, TIEMPOS.cambioCuarto);
     marcar();
   }
 
-  let dedo = null;
+  let dedo = null, pendiente = null;
   escena.addEventListener("pointerdown", (e) => {
     if (dedo || e.button) return;
+    pendiente = null;
     if (otro !== null) { siguiente = null; terminarPaso(); marcar(); }
     dedo = { id: e.pointerId, x0: e.clientX, x: e.clientX, t: e.timeStamp, t0: e.timeStamp, v: 0 };
     escena.setPointerCapture(e.pointerId);
@@ -232,7 +270,7 @@
 
   // El cuarto Sorbeto de la portada queda con lo último que se eligió
   function vistePortada() {
-    const s = sabores[actual];
+    const s = { ...sabores[actual], imagen: fotos[sabores[actual].foto] };
     clearTimeout(vistePortada.reloj);
     vistePortada.reloj = setTimeout(() => vestirSorbeto({ ...s, precio: dinero(opcionDe(s).precio), descripcion: `${s.tipo.uno} de ${tamano.replace("oz", " oz")}`, nota: "Sabor: " + s.nombre }), 350);
   }
@@ -240,12 +278,25 @@
 
   /* ---------- Fotos y bebidas pintadas ---------- */
   const fotos = {};
-  const cargar = (nombre) => new Promise((listo) => {
+  function ruta(nombre) { return "fotos/" + nombre; }
+  const cargas = {};
+  const cargar = (nombre) => (cargas[nombre] ||= new Promise((listo) => {
     const img = new Image();
-    img.onload = () => listo((fotos[nombre] = img));
-    img.onerror = () => { console.warn("Falta la foto /fotos/" + nombre); listo(); };
-    img.src = "fotos/" + nombre;
-  });
+    // decode: que no se trabe la primera vez que se dibuja
+    img.onload = () => img.decode().catch(() => {}).then(() => listo((fotos[nombre] = img)));
+    img.onerror = () => { console.warn("Falta la foto /fotos/" + nombre); listo((fotos[nombre] = null)); };
+    img.src = ruta(nombre);
+  }));
+  // Las fotos de cada sabor se piden solo cuando están por verse
+  const listaLa = (i) => !sabores[i].foto || sabores[i].foto in fotos;
+  const traer = (i) => (sabores[i].foto ? cargar(sabores[i].foto) : Promise.resolve());
+  function vecinos() {
+    for (const d of [0, 1, -1]) {
+      const i = mod(actual + d);
+      traer(i).then(arrancar);
+      (sabores[i].ingredientes || []).forEach((n) => LUGARES.forEach((_, k) => cargar(`ingrediente-${n}-${k + 1}.webp`)));
+    }
+  }
   const pintadas = new Map(); // solo se guardan las últimas, para no llenar la memoria
   function bebida(i) {
     let l = pintadas.get(i);
@@ -266,9 +317,6 @@
     BASE = ancha ? H * 0.86 : H - panel.offsetHeight - 14;
     F = Math.min((BASE - arriba - 22) / 0.92, W * 1.02);
     CX = W / 2;
-    const zocalo = BASE - F * 0.17;
-    seccion.style.setProperty("--zocalo", zocalo + "px");
-    seccion.style.setProperty("--ojo", zocalo * 0.5 + "px");
     dpr = Math.min(devicePixelRatio || 1, W > 600 ? 1.5 : 2) * calidad;
     altoLienzo = BASE + 40;
     lienzo.width = W * dpr; lienzo.height = altoLienzo * dpr;
@@ -279,15 +327,12 @@
   }
 
   /* ---------- Movimiento ---------- */
-  let cuadro = 0, antes = 0, cargado = false, visto = false, servido = 0;
-  let talla = TALLA[tamano], vTalla = 0, aplasta = 0, vAplasta = 0, tono = 0;
-  const CHORRO = 0.16; // lo que tarda el chorro en tocar el fondo
-  const FIN = () => CHORRO + TIEMPOS.llenado + TIEMPOS.remolino + TIEMPOS.caidaCanita;
-
+  let cuadro = 0, antes = 0, cargado = false, visto = false, entrada = 0;
+  let talla = TALLA[tamano], vTalla = 0, aplasta = 0, vAplasta = 0;
   function arrancar() {
     if (!cargado || !visto) return;
     if (sinMovimiento.matches) {
-      servido = 99; talla = TALLA[tamano]; aplasta = 0;
+      entrada = brote = 1; talla = TALLA[tamano]; aplasta = 0;
       moverCuartos();
       return dibujar();
     }
@@ -305,131 +350,113 @@
       const t = Math.min(1, (ahora - inicioPaso) / (dura * 1000));
       avance = t === 1 ? meta : desde + (meta - desde) * (1 - (1 - t) ** 3.2);
       if (t === 1) {
-        if (meta === 1) vAplasta += 1.6;
+        if (meta === 1) vAplasta += 2;
         terminarPaso();
       }
       vivo = true;
     }
     if (otro !== null) moverCuartos();
 
-    if (servido < FIN()) {
-      const t0 = servido, canita = FIN();
-      servido += dt;
+    if (entrada < 1) {
+      // Cae el vaso, se aplasta y salpica
       vivo = true;
-      if (servido >= canita && t0 < canita) vAplasta += 3.4; // cae la cañita y el vaso rebota
+      entrada = Math.min(1, entrada + dt / TIEMPOS.entradaVaso);
+      if (entrada === 1) vAplasta += 4.2;
+    } else if (brote < 1) {
+      vivo = true;
+      brote = Math.min(1, brote + dt / TIEMPOS.brote);
+      moverCuartos();
     }
     vTalla += ((TALLA[tamano] - talla) * 330 - vTalla * 17) * dt;
     talla += vTalla * dt;
     vAplasta += (-aplasta * 400 - vAplasta * 15) * dt;
     aplasta += vAplasta * dt;
-    tono += dt;
     if (Math.abs(vTalla) + Math.abs(TALLA[tamano] - talla) > 0.002 || Math.abs(vAplasta) + Math.abs(aplasta) > 0.004) vivo = true;
     dibujar();
     cuadro = vivo ? requestAnimationFrame(seguir) : 0;
   }
 
-  /* ---------- Dibujo (en coordenadas de la foto: 0 a 900) ---------- */
-  const FONDO = 838, BORDE = 226; // fondo del vaso y nivel del borde
-  function onda(y, alto, arriba) {
-    // Recorte con el borde ondulado: de "y" hacia abajo, o hacia arriba
-    g.beginPath();
-    g.moveTo(180, arriba ? -200 : 920);
-    for (let x = 180; x <= 720; x += 30) g.lineTo(x, y + Math.sin(x * 0.019 + tono * 9) * alto + Math.sin(x * 0.043 - tono * 6) * alto * 0.4);
-    g.lineTo(720, arriba ? -200 : 920);
-    g.closePath();
-    g.clip();
-  }
-  function chorro(s, y1, y2) {
-    if (y2 <= y1) return;
-    const [a, b = null] = s.colores;
-    const tira = (color, ancho, corre) => {
-      g.strokeStyle = color;
-      g.lineWidth = ancho;
-      g.lineCap = "round";
+  /* ---------- Dibujo ---------- */
+  // En las fotos (1024 x 1024) la salpicadura está a la izquierda de esta línea.
+  // Se dibuja aparte para que pueda salir disparada.
+  const LADO = [[372, 0], [372, 205], [335, 300], [318, 380], [318, 1024]];
+  function vasoDeFoto(img, salpica) {
+    const parte = (izquierda) => {
       g.beginPath();
-      for (let y = y1; y <= y2; y += 24) g.lineTo(450 + Math.sin(y * 0.014 - tono * 11 + corre) * (b ? 13 : 5), y);
-      g.lineTo(450, y2);
-      g.stroke();
+      g.moveTo(izquierda ? 0 : 1024, 0);
+      for (const [x, y] of LADO) g.lineTo(x, y);
+      g.lineTo(izquierda ? 0 : 1024, 1024);
+      g.closePath();
+      g.clip();
+      g.drawImage(img, 0, 0, 1024, 1024);
     };
-    tira(a, b ? 88 : 72, 0);
-    if (b) tira(b, 40, Math.PI);
-    g.globalAlpha = 0.35;
-    g.translate(-14, 0);
-    tira("#ffffff", 7, 0);
-    g.translate(14, 0);
-    g.globalAlpha = 1;
+    if (salpica >= 0.999 && salpica <= 1.001) return g.drawImage(img, 0, 0, 1024, 1024);
+    g.save(); parte(false); g.restore();
+    if (salpica <= 0.02) return;
+    g.save();
+    g.translate(350, 395); g.scale(salpica, salpica); g.translate(-350, -395);
+    parte(true);
+    g.restore();
+  }
+  function vasoPintado(i) {
+    const vaso = fotos["vaso.webp"], canita = fotos["canita.webp"];
+    if (fotos["sorbete.webp"]) g.drawImage(bebida(i), 0, 0, 900, 900);
+    if (vaso) g.drawImage(vaso, 0, 0, 900, 900);
+    if (!canita) return;
+    g.save();
+    g.translate(556, 176);
+    g.rotate(0.157);
+    g.beginPath();
+    g.rect(-60, -3000, 120, 3000);
+    g.clip();
+    g.drawImage(canita, -20, -150, 40, 753);
+    g.restore();
   }
 
-  function dibujar() {
-    const foto = fotos["sorbete.webp"], vaso = fotos["vaso.webp"], canita = fotos["canita.webp"];
-    const e = (F / 900) * talla;
-    g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    g.clearRect(0, 0, W, altoLienzo);
-    // Sombra en el piso
+  // lejos: 0 = en el centro, 1 = salió por la derecha, -1 = por la izquierda
+  function dibujarVaso(i, lejos, alto, salpica) {
+    if (!listaLa(i)) return;
+    const img = fotos[sabores[i].foto], x = CX + lejos * W * 0.72, k = Math.abs(lejos);
+    const alfa = Math.max(0, Math.min(1, 1.7 - k * 1.9)), cerca = Math.max(0, 1 - alto / (H * 0.5));
+    if (alfa <= 0) return;
     g.save();
-    g.translate(CX + 14 * e, BASE - 6 * e);
-    g.scale(1, 0.2);
-    const r = 250 * e, d = g.createRadialGradient(0, 0, 0, 0, 0, r);
-    d.addColorStop(0, "rgb(20 6 0 / .62)"); d.addColorStop(0.55, "rgb(20 6 0 / .3)"); d.addColorStop(1, "rgb(20 6 0 / 0)");
-    g.fillStyle = d;
-    g.fillRect(-r, -r, 2 * r, 2 * r);
+    g.globalAlpha = alfa * cerca;
+    g.translate(x, BASE - 4);
+    g.scale(F * 0.27 * talla * (1.3 - 0.3 * cerca), F * 0.05 * talla);
+    g.fillStyle = sombra;
+    g.fillRect(-1, -1, 2, 2);
     g.restore();
 
-    g.translate(CX, BASE);
+    g.save();
+    g.globalAlpha = alfa;
+    g.translate(x, BASE - alto);
+    g.rotate(lejos * 0.2);
+    const e = talla * (1 - k * 0.1);
     g.scale(e * (1 + aplasta * 0.5), e * (1 - aplasta));
-    g.translate(-450, -FONDO + 8);
-    if (foto) {
-      const lleno = Math.min(1, Math.max(0, (servido - CHORRO) / TIEMPOS.llenado));
-      const punta = Math.min(1, Math.max(0, (servido - CHORRO - TIEMPOS.llenado) / TIEMPOS.remolino));
-      if (lleno < 1 || punta < 1) {
-        const nivel = FONDO - (FONDO - BORDE) * lleno, techo = -(BASE / e);
-        const l = bebida(actual);
-        // El chorro llega al fondo, llena y al final se corta desde arriba
-        const cae = Math.min(1, servido / CHORRO), corte = Math.max(0, (lleno - 0.86) / 0.14) + (punta > 0 ? 1 : 0);
-        if (corte < 1) chorro(sabores[actual], techo + (nivel - techo) * corte ** 2, techo + (nivel + 20 - techo) * cae ** 2);
-        if (lleno > 0) {
-          g.save();
-          onda(nivel, lleno < 1 ? 15 : 3);
-          g.drawImage(l, 0, 0, 900, 900);
-          g.restore();
-        }
-        if (punta > 0) {
-          // El remolino crece desde el borde, girando un poco
-          const k = 1 + 0.12 * Math.sin(punta * Math.PI) - (1 - punta) ** 2, corre = Math.sin(punta * 9) * 0.12 * (1 - punta);
-          g.save();
-          g.transform(1, 0, corre, k, -corre * 236, 236 * (1 - k));
-          g.beginPath();
-          g.rect(150, 0, 600, 238);
-          g.clip();
-          g.drawImage(l, 0, 0, 900, 900);
-          g.restore();
-        }
-      } else if (otro !== null && avance > 0) {
-        // El sabor nuevo sube y empuja al anterior
-        const nivel = 860 - avance * 790, alto = 17 * Math.sin(Math.PI * Math.min(1, avance * 1.02)) + 2;
-        g.save();
-        onda(nivel, alto, true);
-        g.drawImage(bebida(actual), 0, -34 * Math.sin(Math.PI * avance), 900, 900);
-        g.restore();
-        g.save();
-        onda(nivel - 2, alto);
-        g.drawImage(bebida(otro), 0, 0, 900, 900);
-        g.restore();
-      } else g.drawImage(bebida(actual), 0, 0, 900, 900);
+    if (img) {
+      g.scale((F * 0.93) / 894, (F * 0.93) / 894);
+      g.translate(-512, -957);
+      vasoDeFoto(img, salpica);
+    } else {
+      g.scale(F / 900, F / 900);
+      g.translate(-450, -830);
+      vasoPintado(i);
     }
-    if (vaso) g.drawImage(vaso, 0, 0, 900, 900);
-    if (canita) {
-      const k = Math.min(1, Math.max(0, (servido - (FIN() - TIEMPOS.caidaCanita)) / TIEMPOS.caidaCanita));
-      if (k > 0) {
-        g.save();
-        g.translate(556, 176);
-        g.rotate(0.157);
-        g.beginPath();
-        g.rect(-60, -3000, 120, 3000);
-        g.clip();
-        g.drawImage(canita, -20, -150 - (1 - k * k) * (BASE / e), 40, 753);
-        g.restore();
-      }
+    g.restore();
+  }
+  // Sale rápido, se pasa un poquito y vuelve
+  const estallar = (t) => { t = Math.min(1, Math.max(0, t)); return t === 1 ? 1 : 1 + 2.7 * (t - 1) ** 3 + 1.7 * (t - 1) ** 2; };
+  const sombra = g.createRadialGradient(0, 0, 0, 0, 0, 1);
+  sombra.addColorStop(0, "rgb(30 8 0 / .55)"); sombra.addColorStop(0.55, "rgb(30 8 0 / .25)"); sombra.addColorStop(1, "rgb(30 8 0 / 0)");
+
+  function dibujar() {
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, W, altoLienzo);
+    if (entrada < 1 || brote < 1) dibujarVaso(actual, 0, BASE * 1.1 * (1 - entrada ** 2), estallar(brote * 1.6));
+    else if (otro === null || !avance) dibujarVaso(actual, 0, 0, 1);
+    else {
+      dibujarVaso(actual, -sentido * avance, 0, 1);
+      dibujarVaso(otro, sentido * (1 - avance), 0, estallar((avance - 0.45) / 0.55));
     }
   }
 
@@ -440,13 +467,15 @@
   seccion.addEventListener("mostrar", () => { medir(); marcar(); escribir(actual, true); });
   addEventListener("resize", () => { if (!seccion.hidden && (seccion.clientWidth !== W || seccion.clientHeight !== H)) medir(); });
   document.fonts.ready.then(medir);
-  // Se sirve cuando la sección aparece; fuera de pantalla las hojas descansan
+  // El vaso cae cuando la sección aparece; fuera de pantalla nada se mueve
   new IntersectionObserver(([e]) => {
-    cuartos.forEach((c) => { c.pared.classList.toggle("quieta", !e.isIntersecting); c.piso.classList.toggle("quieta", !e.isIntersecting); });
+    escena.classList.toggle("descansa", !e.isIntersecting);
     if (e.intersectionRatio >= 0.45 && !visto) { visto = true; arrancar(); }
   }, { threshold: [0, 0.45] }).observe(seccion);
-  Promise.all(["sorbete.webp", "vaso.webp", "canita.webp"].map(cargar)).then(() => {
+  Promise.all([...["sorbete.webp", "vaso.webp", "canita.webp"].map(cargar), traer(actual)]).then(() => {
     cargado = true;
+    vecinos();
+    vistePortada();
     if (visto) arrancar();
   });
 })();

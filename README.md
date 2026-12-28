@@ -21,4 +21,7 @@ Son imágenes referenciales. Reemplázalas con el mismo nombre (formato WebP,
 fondo transparente, recortadas al borde del producto). Las alitas y el pomo van
 sin color: el del aderezo lo pone el código. Falta la foto de la gaseosa.
 
+Un sorbete con foto propia lleva `foto` e `ingredientes` en `datos/menu.js`
+(mira Fresa y Mango). Los demás usan el vaso pintado por código.
+
 El queso y la tapa del pan se sacaron de la foto de la hamburguesa sencilla.

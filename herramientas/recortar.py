@@ -209,7 +209,59 @@ def alita(numero):
     guardar(limpiar_borde(rgb, dentro), suavizar(dentro), f"alita-{numero}.webp", 420)
 
 
+def buscar(nombre):
+    """La foto puede venir en jpg, png o webp."""
+    return next(f for f in sorted((ORIGEN / "fotos").glob(nombre + ".*"))).relative_to(ORIGEN)
+
+
+def gris_de_fondo(rgb):
+    orilla = np.concatenate([rgb[:12].reshape(-1, 3), rgb[-12:].reshape(-1, 3), rgb[:, :12].reshape(-1, 3), rgb[:, -12:].reshape(-1, 3)])
+    return np.median(orilla, 0)
+
+
+def vaso_de_sabor(sabor):
+    """Vaso con domo sobre gris: el plástico queda transparente de verdad.
+    Todas las fotos comparten encuadre (1024 x 1024), así que no se recorta."""
+    im = Image.open(ORIGEN / buscar("sorbete-" + sabor)).convert("RGB").resize((1024, 1024), Image.LANCZOS)
+    rgb = np.asarray(im).astype(np.float32)
+    fondo = gris_de_fondo(rgb)
+    dif = rgb - fondo
+    color = np.abs(dif - dif.mean(2, keepdims=True)).max(2)  # cuánto se aleja del gris
+    luz = np.clip((dif.min(2) - 4) / (250 - fondo.max()), 0, 1)
+    sombra = np.clip((-dif.max(2) - 5) / fondo.min(), 0, 1)
+    lleno = np.clip((color - 5) / 17, 0, 1)
+    # En la orilla el gris se mezcla con el color: se calcula cuánto hay de cada uno
+    orilla = nd.binary_dilation(nd.gaussian_filter(color, 1) < 5, iterations=4)
+    lleno = np.where(orilla, np.minimum(lleno, color / (0.85 * nd.maximum_filter(color, 11) + 1)), lleno).clip(0, 1)
+    # El cuerpo del vaso va opaco: silueta fija, igual en todos los sabores
+    y, x = np.mgrid[0:1024, 0:1024].astype(np.float32)
+    izq = np.interp(y, [432, 480, 520, 835, 850, 905, 925, 945], [330, 332, 338, 371, 377, 383, 386, 402])
+    der = np.interp(y, [432, 480, 520, 835, 850, 905, 925, 945], [696, 694, 688, 655, 650, 642, 640, 624])
+    cuerpo = (y > 445) & (y < 948) & (x > izq + 2) & (x < der - 2)
+    alfa = np.maximum.reduce([lleno, luz, sombra, nd.gaussian_filter(cuerpo.astype(np.float32), 1)])
+    alfa[nd.gaussian_filter(alfa, 2) < 0.03] = 0
+    a = np.maximum(alfa, 0.02)[..., None]
+    guardar(np.clip((rgb - fondo * (1 - a)) / a, 0, 255), alfa, f"sorbete-{sabor}.webp", 1024, False)
+
+
+def ingrediente(nombre):
+    """Separa las piezas de la foto: ingrediente-NOMBRE-1.webp, -2.webp..."""
+    rgb = leer(buscar("ingrediente-" + nombre))
+    lejos = np.abs(rgb - gris_de_fondo(rgb)).max(2)
+    et, n = nd.label(nd.binary_closing(nd.gaussian_filter(lejos, 1) > 20, iterations=2))
+    tam = nd.sum(np.ones_like(et), et, range(1, n + 1))
+    grandes = [k + 1 for k in np.argsort(-tam) if tam[k] > tam.max() * 0.12][:5]
+    for i, k in enumerate(grandes, 1):
+        dentro = nd.binary_fill_holes(et == k)
+        y, x = np.nonzero(dentro)
+        corte = np.s_[max(0, y.min() - 8):y.max() + 9, max(0, x.min() - 8):x.max() + 9]
+        parte, m = rgb[corte], dentro[corte]
+        guardar(limpiar_borde(parte, m), suavizar(m), f"ingrediente-{nombre}-{i}.webp", 260)
+
+
 TAREAS = {
+    **{"sorbete-" + s: (lambda s=s: vaso_de_sabor(s)) for s in ["fresa", "mango"]},
+    **{"ingrediente-" + s: (lambda s=s: ingrediente(s)) for s in ["fresa", "mango"]},
     "popcorn": lambda: fondo_blanco("fotos/popcorn.jpg", "popcorn-grande.webp", 900, hueco=256),
     "papi-carne": lambda: plato("fotos/papi-carne.jpg", "papi-carne-grande.webp", 1000, 180, 1817, 466, 1582),
     "papas-bacon": lambda: plato("fotos/papas-bacon.jpg", "papas-bacon.webp", 900, 103, 1895, 395, 1609),

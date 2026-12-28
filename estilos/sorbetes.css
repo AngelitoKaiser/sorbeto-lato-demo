@@ -2,8 +2,21 @@
   position: relative; overflow: hidden; height: 100svh; min-height: 620px;
   color: var(--tinta); background: var(--piso-sabor);
 }
-.sorber .escena { z-index: 0; }
-.sorber-lienzo { position: absolute; left: 0; top: 0; pointer-events: none; }
+.sorber-escena { position: absolute; z-index: 0; inset: 0; overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; }
+.sorber-escena > * { pointer-events: none; }
+.sorber-fondo { position: absolute; inset: 0; background: radial-gradient(75% 42% at 50% 34%, rgb(255 255 255 / .3), transparent), var(--fondo-a); }
+/* El color nuevo sube desde abajo con el borde difuminado */
+.subida { position: absolute; left: 0; right: 0; top: 0; height: 135%; transform: translateY(100%); will-change: transform; background: radial-gradient(75% 31% at 50% 51%, rgb(255 255 255 / .3), transparent), var(--fondo-b); -webkit-mask: linear-gradient(transparent, #000 25%); mask: linear-gradient(transparent, #000 25%); }
+.sorber-escena .hojas { opacity: .1; }
+.sorber-escena .titulo { z-index: 1; will-change: transform, opacity; }
+.sorber-lienzo { position: absolute; z-index: 3; left: 0; top: 0; }
+.pieza { position: absolute; left: 0; top: 0; z-index: 4; will-change: transform, opacity; }
+.pieza.atras { z-index: 2; }
+.pieza img { display: block; width: 100%; animation: flotar var(--t) ease-in-out infinite alternate; }
+.pieza.lejos img { filter: blur(2px); }
+@keyframes flotar { from { transform: translateY(-5%) rotate(-5deg); } to { transform: translateY(6%) rotate(6deg); } }
+.descansa .pieza img, .descansa .hojas { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .pieza img { animation: none; } }
 .sorber-panel {
   position: absolute; inset: auto 0 0; padding: 0 16px calc(env(safe-area-inset-bottom) + 14px);
   display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); transition: color .25s; pointer-events: none;

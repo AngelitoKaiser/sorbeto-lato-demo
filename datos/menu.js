@@ -75,14 +75,17 @@ const MENU = {
       { id: "12oz", nombre: "12 oz", precio: 1.50 },
       { id: "16oz", nombre: "16 oz", precio: 2.00 },
     ],
-    /* colores  de la bebida; con dos, suben en espiral
+    /* foto          vaso de ese sabor; sin foto se usa el vaso pintado
+       ingredientes  los que flotan alrededor: "fresa" usa las fotos
+                     ingrediente-fresa-1.webp a ingrediente-fresa-5.webp
+       colores  de la bebida; con dos, suben en espiral
        extra    "trocitos" (Oreo) o "hilos" (Nutella); se puede omitir
        fondo    color de la pantalla
        activo   false = no aparece */
     sabores: [
-      { nombre: "Mango", colores: ["#ff9d1c"], fondo: "#ffc766", activo: true },
+      { nombre: "Mango", colores: ["#ff9d1c"], foto: "sorbete-mango.webp", ingredientes: ["mango"], fondo: "#f6b42e", activo: true },
       { nombre: "Coco", colores: ["#fffaf0"], fondo: "#d3a87c", activo: true },
-      { nombre: "Fresa", colores: ["#f4536f"], fondo: "#ffb0bd", activo: true },
+      { nombre: "Fresa", colores: ["#f4536f"], foto: "sorbete-fresa.webp", ingredientes: ["fresa"], fondo: "#fba3b3", activo: true },
       { nombre: "Chocolate", colores: ["#74412a"], fondo: "#c9915f", activo: true },
       { nombre: "Piña", colores: ["#ffdf4a"], fondo: "#fff2ad", activo: true },
       { nombre: "Ron pasa", colores: ["#e2c293"], fondo: "#93513f", activo: true },
@@ -108,8 +111,8 @@ const MENU = {
       { nombre: "Piña coco", colores: ["#ffdf4a", "#fffaf0"], fondo: "#f3bf3a", activo: true },
       { nombre: "Chocomora", colores: ["#9a3f88", "#4f2a1c"], fondo: "#cfa0c7", activo: true },
       { nombre: "Frutichicle", colores: ["#ff7fae"], fondo: "#ffb9a6", activo: true },
-      { nombre: "Maracumango", colores: ["#ffc21a", "#ff7f1a"], fondo: "#ffdb70", activo: true },
-      { nombre: "Mango coco", colores: ["#ff9d1c", "#fffaf0"], fondo: "#ffb65a", activo: true },
+      { nombre: "Maracumango", colores: ["#ffc21a", "#ff7f1a"], ingredientes: ["mango"], fondo: "#ffdb70", activo: true },
+      { nombre: "Mango coco", colores: ["#ff9d1c", "#fffaf0"], ingredientes: ["mango"], fondo: "#ffb65a", activo: true },
       { nombre: "Caramel salad", colores: ["#cf8a3e"], fondo: "#f1cd9c", activo: true },
       { nombre: "Maracucoco", colores: ["#ffb914", "#fffaf0"], fondo: "#f7ce57", activo: true },
     ],

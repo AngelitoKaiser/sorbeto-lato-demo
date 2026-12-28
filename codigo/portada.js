@@ -286,13 +286,18 @@ function ajustarNombre(lineas, partes, alto, hueco, W) {
   };
 
   // El cuarto Sorbeto toma el sabor y el tamaño que se eligieron abajo
-  window.vestirSorbeto = ({ pared, piso, tinta, claro, colores, extra, precio, descripcion, nota }) => {
+  window.vestirSorbeto = ({ pared, piso, tinta, claro, colores, extra, imagen, precio, descripcion, nota }) => {
     const c = cuartos.find((x) => x.ir === "sorbetes"), k = c.cosas.find((x) => x.sorbete);
     Object.assign(c, { precio, descripcion, nota, colores: { pared, piso, titulo: tinta, texto: tinta, boton: tinta, textoBoton: claro } });
     c.pared.style.setProperty("--c-pared", pared);
     c.piso.style.setProperty("--c-piso", piso);
     c.titulo.style.setProperty("--c-titulo", tinta);
-    c.listo.then(() => pintarBebida(k.lienzo, k.bebida, colores, extra));
+    k.lienzo.parentNode.classList.toggle("con-foto", !!imagen);
+    c.listo.then(() => {
+      if (!imagen) return pintarBebida(k.lienzo, k.bebida, colores, extra);
+      k.lienzo.width = k.lienzo.height = 900;
+      k.lienzo.getContext("2d").drawImage(imagen, -26, -57, 952, 952);
+    });
     if (cuartos[visto] === c) escribir(visto);
   };
 

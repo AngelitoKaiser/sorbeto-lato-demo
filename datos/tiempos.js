@@ -23,9 +23,9 @@ const TIEMPOS = {
   repetirBano: 0.17,      // cada cuánto baña otra si dejas presionado +
 
   // Sorbetes (el cambio de sabor usa cambioCuarto)
-  llenado: 1.0,           // el chorro llena el vaso
-  remolino: 0.30,         // se forma la punta
-  caidaCanita: 0.30,
+  entradaVaso: 0.55,      // el vaso cae y se asienta
+  brote: 0.65,            // los ingredientes salen del vaso
+  flotar: 5,              // vaivén de los ingredientes
 
   // Siempre
   hojas: 11,              // vaivén de las sombras de hojas
