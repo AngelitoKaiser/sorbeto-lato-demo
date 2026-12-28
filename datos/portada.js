@@ -6,15 +6,17 @@
      ancho  tamaño (1 = casi todo el ancho del celular)
      x      posición: negativo izquierda, positivo derecha
      cerca  1.3 = al fondo, 1.7 = adelante (lo de adelante se mueve más)
-   Caen en el orden en que están escritas. */
+   Caen en el orden en que están escritas.
+
+   "titulo" puede ir en dos palabras: en el celular salen en dos líneas. */
 const PORTADA = [
   {
     id: "completa",
-    titulo: "COMPLETA",
+    titulo: ["COMPLETA"],
     seccion: "hamburguesas", opcion: "completa",
     descripcion: "Hamburguesa completa",
     nota: "Ingredientes por confirmar",
-    boton: "Agregar",
+    boton: "Agregar", aviso: "El pedido llega en la fase 6",
     colores: { pared: "#cf2a1e", piso: "#dc3526", titulo: "#ffc42e", texto: "#fff4dd", boton: "#ffc42e", textoBoton: "#4a0d08" },
     cosas: [
       { foto: "completa.webp", ancho: 0.85, x: 0,     cerca: 1.50, giro: -5 },
@@ -23,12 +25,56 @@ const PORTADA = [
     ],
   },
   {
+    id: "alitas",
+    titulo: ["ALITAS"],
+    seccion: "alitas", opcion: "6",
+    descripcion: "6 alitas con papas",
+    nota: "Con el aderezo que elijas",
+    boton: "Elegir aderezo", aviso: "Arma tus alitas llega en la fase 4",
+    colores: { pared: "#f4b41a", piso: "#f9c036", titulo: "#1d5136", texto: "#123523", boton: "#1d5136", textoBoton: "#fff4d2" },
+    cosas: [
+      { foto: "papas.webp", ancho: 0.68, x: 0.14, cerca: 1.24, giro: 6 },
+      {
+        // Las 6 alitas: foto, posición (0 a 1), tamaño y giro en grados
+        salsa: "#8a3514", ancho: 0.96, alto: 0.43, x: -0.02, cerca: 1.60, giro: -4,
+        alitas: [
+          { foto: "alita-3.webp", x: 0.37, y: 0.27, ancho: 0.36, giro: -6 },
+          { foto: "alita-2.webp", x: 0.62, y: 0.47, ancho: 0.36, giro: 10 },
+          { foto: "alita-1.webp", x: 0.29, y: 0.49, ancho: 0.37, giro: -14 },
+          { foto: "alita-1.webp", x: 0.80, y: 0.74, ancho: 0.35, giro: 14 },
+          { foto: "alita-2.webp", x: 0.20, y: 0.79, ancho: 0.35, giro: 6 },
+          { foto: "alita-1.webp", x: 0.51, y: 0.75, ancho: 0.38, giro: -8 },
+        ],
+      },
+    ],
+  },
+  {
+    id: "papi-carne",
+    titulo: ["PAPI", "CARNE"],
+    seccion: "papiCarne", opcion: "grande",
+    descripcion: "Papi carne grande",
+    nota: "Ingredientes por confirmar",
+    boton: "Agregar", aviso: "El pedido llega en la fase 6",
+    colores: { pared: "#ee7420", piso: "#f58331", titulo: "#fff0d0", texto: "#3a1405", boton: "#3a1405", textoBoton: "#ffe9c7" },
+    cosas: [{ foto: "papi-carne-grande.webp", ancho: 0.86, x: 0, cerca: 1.52, giro: 4 }],
+  },
+  {
+    id: "pop-corn",
+    titulo: ["POP", "CORN"],
+    seccion: "popCorn", opcion: "grande",
+    descripcion: "Pop corn chicken grande",
+    nota: "",
+    boton: "Agregar", aviso: "El pedido llega en la fase 6",
+    colores: { pared: "#1f5fbf", piso: "#2b6fd0", titulo: "#ffd75e", texto: "#ffffff", boton: "#ffd75e", textoBoton: "#0c2a5c" },
+    cosas: [{ foto: "popcorn-grande.webp", ancho: 0.72, x: 0, cerca: 1.54, giro: -4 }],
+  },
+  {
     id: "sorbeto",
-    titulo: "SORBETO",
+    titulo: ["SORBETO"],
     seccion: "sorbetesEspeciales", opcion: "12oz",
     descripcion: "Especial de 12 oz",
     nota: "Sabor: Chocomenta",
-    boton: "Elegir sabor",
+    boton: "Elegir sabor", aviso: "Los tamaños y sabores llegan en la fase 5",
     colores: { pared: "#8bd9bf", piso: "#9be3cb", titulo: "#4a2519", texto: "#36180f", boton: "#4a2519", textoBoton: "#eafff7" },
     cosas: [
       { sorbete: ["#58c9a2", "#5b2f20"], ancho: 0.94, x: 0, cerca: 1.52, giro: 3 },

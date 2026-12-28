@@ -7,7 +7,8 @@
   const mod = (i) => ((i % N) + N) % N;
 
   // Encuadre, como fracción del alto de la pantalla
-  const OJO = 0.27, ZOCALO = 0.55;
+  const OJO = 0.27;
+  let ZOCALO = 0.55; // donde la pared se junta con el piso (sube en pantallas bajas)
   // Cuánto se mueve el nombre respecto a la pared (la comida usa su "cerca")
   const CERCA_TITULO = 1.12;
 
@@ -48,10 +49,10 @@
     titulo.style.zIndex = 2;
     crear("hojas", pared);
     crear("hojas", piso);
-    const letras = crear("", titulo, "span");
-    letras.textContent = p.titulo;
+    const lineas = p.titulo.map(() => crear("", titulo, "span"));
     titulo.setAttribute("aria-hidden", "true");
 
+    const inicio = cargas.length;
     const cosas = p.cosas.map((c) => {
       const caja = crear("cosa", escena), sombra = crear("sombra", caja), cae = crear("cae", caja);
       caja.style.zIndex = Math.round(c.cerca * 100); // lo cercano tapa a lo lejano
@@ -63,11 +64,17 @@
         const bebida = foto("sorbete.webp", document.createElement("div"));
         cargas.push(cargas.at(-1).then(() => pintarBebida(lienzo, bebida, c.sorbete)));
         canita = foto("canita.webp", crear("ventana", vaso));
+      } else if (c.alitas) {
+        const lienzo = crear("", cae, "canvas"), aparte = document.createElement("div");
+        const desde = cargas.length;
+        const fotos = c.alitas.map((a) => foto(a.foto, aparte));
+        cargas.push(Promise.all(cargas.slice(desde)).then(() => pintarAlitas(lienzo, fotos, c)));
       } else foto(c.foto, cae);
       return { ...c, caja, sombra, cae, canita };
     });
+    const listo = Promise.all(cargas.slice(inicio));
     const opcion = MENU[p.seccion].opciones.find((o) => o.id === p.opcion);
-    return { ...p, pared, piso, titulo, letras, cosas, precio: "$" + opcion.precio.toFixed(2) };
+    return { ...p, titulo_: p.titulo, pared, piso, titulo, lineas, cosas, listo, precio: "$" + opcion.precio.toFixed(2) };
   });
 
   const puntos = cuartos.map((c, i) => {
@@ -82,20 +89,26 @@
   let W = 0, H = 0;
   function medir() {
     W = escena.clientWidth; H = escena.clientHeight;
-    const u = Math.min(W, H * 0.62), zocalo = H * ZOCALO;
+    const u = Math.min(W, H * 0.62) * (H < 700 ? 0.9 : 1), zocalo = H * (ZOCALO = H < 700 ? 0.52 : 0.55);
     raiz.style.setProperty("--ojo", H * OJO + "px");
     raiz.style.setProperty("--zocalo", zocalo + "px");
     raiz.style.setProperty("--t-hojas", TIEMPOS.hojas + "s");
 
     for (const c of cuartos) {
-      // Nombre: altura fija, y se comprime a lo ancho hasta caber
-      const alto = Math.min(H * 0.265, W * 0.55);
-      c.letras.style.transform = "none";
+      // Nombre: altura fija, y cada línea se ajusta a lo ancho hasta caber
+      const partes = W < H * 0.8 ? c.titulo_ : [c.titulo_.join(" ")];
+      const total = Math.min(H * 0.265, W * 0.55), hueco = partes.length > 1 ? total * 0.06 : 0;
+      const alto = (total - hueco) / partes.length;
       c.titulo.style.fontSize = alto / 0.86 + "px";
-      const ancho = c.titulo.offsetWidth, fx = Math.min((W * 0.94) / ancho, 1.25);
-      c.letras.style.transform = `scaleX(${fx})`;
-      c.titulo.style.left = (W - ancho * fx) / 2 + "px";
-      c.titulo.style.top = Math.max(H * 0.105, 74) - alto * 0.17 + "px";
+      c.titulo.style.width = W + "px";
+      c.titulo.style.top = Math.max(H * 0.105, 74) + "px";
+      c.lineas.forEach((l, i) => {
+        l.textContent = partes[i] || "";
+        l.style.transform = "none";
+        const ancho = l.offsetWidth || 1, fx = Math.min((W * 0.94) / ancho, partes.length > 1 ? 1.7 : 1.25);
+        l.style.top = i * (alto + hueco) - alto * 0.17 + "px";
+        l.style.transform = `translateX(${(W - ancho * fx) / 2}px) scaleX(${fx})`;
+      });
 
       for (const k of c.cosas) {
         const w = k.ancho * u, esVaso = !!k.sorbete;
@@ -104,7 +117,7 @@
         Object.assign(k.caja.style, { width: w + "px", height: w + "px", left: W / 2 + k.x * u - w / 2 + "px", top: apoyo - w + "px" });
         k.cae.style.width = "100%";
         k.cae.style.bottom = esVaso ? -w * 0.08 + "px" : "0";
-        const sw = w * (esVaso ? 0.52 : 1.06), sh = sw * 0.2;
+        const sw = w * (esVaso ? 0.52 : 1.06), sh = w * (esVaso ? 0.104 : 0.212) * (k.sombraAlta || 1);
         Object.assign(k.sombra.style, { width: sw + "px", height: sh + "px", left: w / 2 - sw * 0.46 + "px", bottom: -sh * 0.42 + "px" });
       }
     }
@@ -118,13 +131,20 @@
     cuartos.forEach((c, i) => {
       // Cada cuarto usa su copia más cercana: así del último se pasa al primero
       const lejos = i + N * Math.round((pos - i) / N) - pos;
-      const visible = Math.abs(lejos) < 1;
+      // Los vecinos quedan listos fuera de la pantalla: así el primer deslizado no se traba
+      const visible = Math.abs(lejos) < 1.6, enPantalla = Math.abs(lejos) < 1;
+      if (enPantalla !== c.enPantalla) {
+        c.enPantalla = enPantalla;
+        c.pared.classList.toggle("quieta", !enPantalla);
+        c.piso.classList.toggle("quieta", !enPantalla);
+      }
       if (visible !== c.visible) {
         c.visible = visible;
         for (const el of [c.pared, c.piso, c.titulo, ...c.cosas.map((k) => k.caja)]) el.classList.toggle("a-la-vista", visible);
       }
       if (!visible) return;
-      const mover = (el, cerca, extra = "") => (el.style.transform = `translate3d(${lejos * W * cerca}px,0,0)${extra}`);
+      const aparte = enPantalla ? 0 : 6 * Math.sign(lejos); // que el vecino no asome por el borde
+      const mover = (el, cerca, extra = "") => (el.style.transform = `translate3d(${lejos * W * cerca + aparte}px,0,0)${extra}`);
       mover(c.pared, 1);
       mover(c.piso, 1, " rotateX(90deg)");
       mover(c.titulo, CERCA_TITULO);
@@ -229,7 +249,7 @@
     reloj = setTimeout(() => a.classList.remove("visible"), 2200);
   }
   document.querySelectorAll("[data-pendiente]").forEach((b) => (b.onclick = () => avisar(b.dataset.pendiente)));
-  $(".pedir").onclick = () => avisar(mod(destino) === 1 ? "Los sabores llegan en la fase 5" : "El pedido llega en la fase 6");
+  $(".pedir").onclick = () => avisar(cuartos[mod(destino)].aviso);
 
   /* ---------- A. Entrada ---------- */
   function preparar() {
@@ -273,7 +293,7 @@
   Promise.race([document.fonts.load("100px Anton"), tope(3000)]).then(async () => {
     medir();
     const animaciones = preparar();
-    await Promise.race([Promise.all(cargas), tope(8000)]);
+    await Promise.race([cuartos[0].listo, tope(8000)]);
     requestAnimationFrame(() => animaciones.forEach((a) => a.play()));
   });
   document.fonts.ready.then(medir);
