@@ -104,7 +104,7 @@
     c.scale(dpr, dpr);
     c.fillStyle = combo.color; c.fillRect(0, 0, W, H);
     // Rayos suaves detrás de los productos
-    const ancha = W > H * 0.8, arriba = Math.max(72, H * 0.1), abajo = H - pie.offsetHeight - (hoy ? 34 : 0), A = abajo - arriba, M = ancha ? 32 : 16;
+    const ancha = W > H * 0.8, arriba = Math.min(H * 0.3, Math.max(altoBarra(), H * 0.1)), abajo = H - pie.offsetHeight - (hoy ? 34 : 0), A = abajo - arriba, M = ancha ? 32 : 16;
     const cx = ancha ? W * 0.3 : W / 2, cy = arriba + A * 0.6;
     c.fillStyle = tinta.letra; c.globalAlpha = 0.07;
     for (let k = 0; k < 14; k++) {

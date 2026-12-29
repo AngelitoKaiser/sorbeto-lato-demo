@@ -11,10 +11,11 @@
    "ir" es la sección que aparece debajo de ese cuarto (hamburguesa,
    alitas o sorbetes) y "asoma", el texto que invita a bajar.
 
+   "ticket" es el nombre en los tickets de arriba.
    "titulo" puede ir en dos palabras: en el celular salen en dos líneas. */
 const PORTADA = [
   {
-    id: "completa",
+    id: "completa", ticket: "Hamburguesa",
     titulo: ["HAMBURGUESA"],
     seccion: "hamburguesas", opcion: "completa",
     descripcion: "Hamburguesa completa",
@@ -29,7 +30,7 @@ const PORTADA = [
     ],
   },
   {
-    id: "alitas",
+    id: "alitas", ticket: "Alitas",
     titulo: ["ALITAS"],
     seccion: "alitas", opcion: "6",
     descripcion: "6 alitas con papas",
@@ -54,7 +55,7 @@ const PORTADA = [
     ],
   },
   {
-    id: "papi-carne",
+    id: "papi-carne", ticket: "Papi carne",
     titulo: ["PAPI", "CARNE"],
     seccion: "papiCarne", opcion: "grande",
     descripcion: "Papi carne grande",
@@ -64,7 +65,7 @@ const PORTADA = [
     cosas: [{ foto: "papi-carne-grande.webp", ancho: 0.95, x: 0, cerca: 1.55, giro: 4 }],
   },
   {
-    id: "pop-corn",
+    id: "pop-corn", ticket: "Pop corn",
     titulo: ["POP", "CORN"],
     seccion: "popCorn", opcion: "grande",
     descripcion: "Pop corn chicken grande",
@@ -74,7 +75,7 @@ const PORTADA = [
     cosas: [{ foto: "popcorn-grande.webp", ancho: 0.88, x: 0, cerca: 1.54, giro: -4 }],
   },
   {
-    id: "sorbeto",
+    id: "sorbeto", ticket: "Sorbetos",
     titulo: ["SORBETO"],
     seccion: "sorbetesEspeciales", opcion: "12oz",
     descripcion: "Especial de 12 oz",

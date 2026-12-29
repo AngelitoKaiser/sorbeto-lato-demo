@@ -100,6 +100,11 @@ function ajustarNombre(lineas, partes, alto, hueco, W) {
   });
 
   /* ---------- Medidas ---------- */
+  // Hasta dónde llegan los tickets y el nombre del local
+  window.altoBarra = () => {
+    const m = $(".marca").getBoundingClientRect(), enFila = m.top < 40; // junto a los tickets
+    return enFila ? m.bottom + 38 : m.bottom + 8;
+  };
   let W = 0, H = 0;
   function medir() {
     W = escena.clientWidth; H = escena.clientHeight;
@@ -115,7 +120,7 @@ function ajustarNombre(lineas, partes, alto, hueco, W) {
       const alto = (total - hueco) / partes.length;
       c.titulo.style.fontSize = alto / 0.86 + "px";
       c.titulo.style.width = W + "px";
-      c.titulo.style.top = Math.max(H * 0.105, 74) + "px";
+      c.titulo.style.top = Math.max(H * 0.105, altoBarra()) + "px";
       ajustarNombre(c.lineas, partes, alto, hueco, W);
 
       for (const k of c.cosas) {
@@ -142,9 +147,9 @@ function ajustarNombre(lineas, partes, alto, hueco, W) {
     });
     if (c.ir !== "sorbetes") raiz.style.removeProperty("--barra");
     const a = $(".asoma");
-    a.href = "#" + (c.ir || "");
+    a.href = "#" + (c.ir || "menu");
     a.querySelector("span").textContent = c.ir ? c.asoma : "Ver el menú completo";
-    a.onclick = c.ir ? null : (e) => { e.preventDefault(); abrirMenu(); };
+    a.onclick = c.ir ? null : (e) => { e.preventDefault(); irAMenu(); };
   }
   // Los textos de la barra se oscurecen al salir de la portada
   const tenirBarra = () => $(".barra").classList.toggle("sobre-claro", scrollY > $(".asoma").offsetTop - 40);
@@ -193,6 +198,7 @@ function ajustarNombre(lineas, partes, alto, hueco, W) {
     for (const k in v) raiz.style.setProperty("--" + k, v[k]);
     $("meta[name=theme-color]").content = c.colores.pared;
     puntos.forEach((p, j) => p.setAttribute("aria-current", i === j));
+    window.alCambiarCuarto?.();
   }
 
   function anunciar() {
@@ -283,6 +289,14 @@ function ajustarNombre(lineas, partes, alto, hueco, W) {
     pintar();
     anunciar();
     document.getElementById(ir).scrollIntoView();
+  };
+  // Tickets: si la portada está a la vista se desliza; si no, salta
+  window.cuartoVisto = () => visto;
+  window.verCuarto = (i) => {
+    const salto = mod(i - destino), n = destino + (salto > N / 2 ? salto - N : salto), aqui = Math.abs(escena.getBoundingClientRect().top) < innerHeight / 2;
+    if (aqui) irA(n);
+    else { cancelAnimationFrame(cuadro); pos = destino = n; pintar(); anunciar(); }
+    $(".portada").scrollIntoView({ behavior: aqui && !sinMovimiento.matches ? "smooth" : "auto" });
   };
   window.avisar = avisar;
   $(".pedir").onclick = () => {

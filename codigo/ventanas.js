@@ -1,4 +1,4 @@
-/* Menú completo, carrito y empaque */
+/* Carrito y empaque. El menú de tarjetas está en menu.js */
 (() => {
   const $ = (s) => document.querySelector(s);
   const crear = (etiqueta, clase, texto) => {
@@ -10,23 +10,22 @@
   };
   const { dinero } = PEDIDO;
   const sinMovimiento = matchMedia("(prefers-reduced-motion: reduce)");
-  const menu = $(".ventana-menu"), carrito = $(".ventana-pedido"), botonPedido = $(".abrir-pedido"), globo = $(".abrir-pedido b");
+  const carrito = $(".ventana-pedido"), botonPedido = $(".abrir-pedido"), globo = $(".abrir-pedido b");
 
   /* ---------- Abrir y cerrar ---------- */
-  function abrir(v) {
-    for (const otra of [menu, carrito]) if (otra !== v && otra.open) otra.close();
-    if (!v.open) v.showModal();
-    v.querySelector(".ventana-cuerpo").scrollTop = 0;
-  }
-  for (const v of [menu, carrito]) {
-    v.addEventListener("click", (e) => { if (e.target === v) v.close(); }); // tocar afuera
-    v.querySelector(".cerrar").onclick = () => v.close();
-  }
-  window.abrirMenu = () => abrir(menu);
-  function abrirPedido() { verEmpaque(false); abrir(carrito); pintar(); traerFunda(); }
-  $(".abrir-menu").onclick = abrirMenu;
+  carrito.addEventListener("click", (e) => { if (e.target === carrito) carrito.close(); }); // tocar afuera
+  carrito.querySelector(".cerrar").onclick = () => carrito.close();
+  // aBebidas: baja directo a los extras
+  window.abrirPedido = (aBebidas) => {
+    verEmpaque(false);
+    if (!carrito.open) carrito.showModal();
+    armarExtras();
+    pintar();
+    traerFunda();
+    $(".ventana-pedido .ventana-cuerpo").scrollTop = 0;
+    if (aBebidas === true) extras.scrollIntoView({ block: "nearest" });
+  };
   botonPedido.onclick = abrirPedido;
-  $(".menu-pie").onclick = abrirPedido;
 
   /* ---------- Agregar: el producto vuela al carrito ---------- */
   // "que" es lo que vuela y "donde", el lugar de la pantalla de donde sale
@@ -53,49 +52,19 @@
     avisar(`Agregado: ${PEDIDO.nombre(producto)}`);
   };
 
-  /* ---------- Menú completo ---------- */
-  const cuentas = [];
-  // Las fotos se dibujan de a una, después de abrir: así el menú no se traba
-  let turno = null;
-  function porTurno(muestra) {
-    const f = miniatura(muestra, turno || new Promise((r) => setTimeout(r, 300)));
-    turno = f.lista.then(() => new Promise((r) => setTimeout(r, 30)));
-    return f;
-  }
-  function renglon(seccion, o, alTocar, suma) {
-    const b = crear("button", "plato"), n = crear("b", "cuenta");
-    b.append(crear("span", "", o.nombre), crear("span", "plato-precio", dinero(o.precio)), n);
-    n.setAttribute("aria-hidden", "true");
-    b.setAttribute("aria-label", `${suma ? "Agregar" : "Elegir"} ${PEDIDO.nombre({ seccion, opcion: o.id })}, ${dinero(o.precio)}`);
-    b.onclick = alTocar;
-    cuentas.push(() => {
-      const c = PEDIDO.productos.filter((p) => p.seccion === seccion && p.opcion === o.id).reduce((t, p) => t + p.cantidad, 0);
-      n.classList.toggle("hay", c > 0);
-      n.textContent = c || (suma ? "+" : "›");
-    });
-    return b;
-  }
-  function grupo(titulo, seccion, muestra, nota, alTocar) {
-    const g = crear("section", "grupo"), cabeza = crear("div", "grupo-cabeza"), texto = crear("div");
-    texto.append(crear("h3", "", titulo));
-    if (nota) texto.append(crear("p", "nota", nota));
-    cabeza.append(porTurno(muestra), texto);
-    g.append(cabeza);
-    MENU[seccion].opciones.forEach((o) => g.append(renglon(seccion, o, () => (alTocar ? alTocar(o) : PEDIDO.agregar({ seccion, opcion: o.id })), !alTocar)));
-    return g;
-  }
-  // Gaseosas: cada una con su foto; al tocarla se agrega
-  function gaseosas() {
-    const g = crear("section", "grupo"), { nombre, opciones, sabores } = MENU.gaseosa;
-    g.append(crear("h3", "", nombre));
+  /* ---------- Extras: las bebidas se eligen dentro del pedido ---------- */
+  const cuentas = [], extras = $(".extras");
+  function armarExtras() {
+    if (cuentas.length) return;
+    const { opciones, sabores } = MENU.gaseosa;
     for (const o of opciones) {
       const fila = crear("div", "botellas"), precio = crear("p", "botellas-precio");
-      precio.append(crear("span", "", o.nombre), crear("b", "", dinero(o.precio)));
+      precio.append(crear("span", "", `${MENU.gaseosa.nombre} ${o.nombre.toLowerCase()}`), crear("b", "", dinero(o.precio)));
       for (const s of sabores.filter((x) => x.activo)) {
         const p = { seccion: "gaseosa", opcion: o.id, sabor: s.nombre }, b = crear("button", "botella"), n = crear("b", "cuenta");
         n.setAttribute("aria-hidden", "true");
         b.setAttribute("aria-label", `Agregar ${PEDIDO.completo(p)}, ${dinero(o.precio)}`);
-        b.append(porTurno(p), crear("span", "", s.nombre), n);
+        b.append(miniatura(p), crear("span", "", s.nombre), n);
         b.onclick = () => PEDIDO.agregar(p);
         cuentas.push(() => {
           const c = PEDIDO.productos.find((x) => PEDIDO.huella(x) === PEDIDO.huella(p))?.cantidad || 0;
@@ -104,38 +73,9 @@
         });
         fila.append(b);
       }
-      g.append(precio, fila);
+      extras.append(precio, fila);
     }
-    return g;
   }
-  const activos = (lista) => lista.filter((x) => x.activo).map((x) => x.nombre).join(", ");
-  function armarMenu() {
-    const cuerpo = $(".ventana-menu .ventana-cuerpo");
-    const ir = (seccion, antes) => () => { menu.close(); irASeccion(seccion); antes(); };
-    const sorbete = (clave) => grupo(MENU[clave].nombre, clave, { seccion: clave }, activos(MENU[clave].sabores), (o) => ir("sorbetes", () => elegirSorbete(clave, o.id))());
-    if (COMBOS.lista.length) {
-      const b = crear("button", "menu-martes"), estado = crear("span");
-      b.append(crear("b", "", "Martes Loco"), estado);
-      b.onclick = () => { menu.close(); irAMartes(); };
-      cuentas.push(() => (estado.textContent = COMBOS.esHoy() ? "Hoy: ver los combos" : "Vuelve el martes"));
-      cuerpo.append(b);
-    }
-    cuerpo.append(
-      grupo("Hamburguesas", "hamburguesas", { seccion: "hamburguesas", opcion: "completa" }),
-      grupo("Alitas", "alitas", { seccion: "alitas" }, `${MENU.alitas.nota}. Aderezos: ${activos(MENU.alitas.aderezos)}`, (o) => ir("alitas", () => elegirAlitas(o.id))()),
-      ...["papiCarne", "papasBacon", "popCorn"].map((s) => grupo(MENU[s].nombre, s, { seccion: s })),
-      sorbete("sorbetesSencillos"),
-      sorbete("sorbetesEspeciales"),
-      gaseosas(),
-      crear("p", "nota demo-nota", "Demo: imágenes referenciales"),
-    );
-    pintar();
-  }
-  // Se arma la primera vez que se abre: la portada carga más liviana
-  const armarUnaVez = () => { if (!cuentas.length) armarMenu(); };
-  $(".abrir-menu").addEventListener("pointerdown", armarUnaVez);
-  window.abrirMenu = () => { armarUnaVez(); abrir(menu); };
-  $(".abrir-menu").onclick = window.abrirMenu;
 
   /* ---------- Carrito ---------- */
   const lista = $(".pedido-lista"), deshacer = $(".deshacer");
@@ -181,8 +121,6 @@
     globo.hidden = !hay;
     botonPedido.setAttribute("aria-label", hay ? `Pedido, ${n} ${n === 1 ? "producto" : "productos"}` : "Pedido vacío");
     cuentas.forEach((f) => f());
-    $(".menu-pie").hidden = !hay;
-    $(".menu-pie").textContent = `Ver pedido (${n}) · ${dinero(PEDIDO.total())}`;
 
     deshacer.hidden = !quitado;
     if (quitado) deshacer.querySelector("span").textContent = `Quitaste ${PEDIDO.completo(quitado.p)}`;
@@ -199,7 +137,7 @@
     $(".empacar").textContent = tarde ? "Quita el combo para seguir" : PEDIDO.modo ? "Empacar pedido" : "Elige: ¿aquí o para llevar?";
   }
   document.querySelectorAll("[data-modo]").forEach((b) => (b.onclick = () => (PEDIDO.modo = b.dataset.modo)));
-  $(".ir-menu").onclick = () => window.abrirMenu();
+  $(".ir-menu").onclick = () => { carrito.close(); irAMenu(); };
   carrito.addEventListener("close", () => { quitado = null; pintar(); });
 
   /* ---------- Empaque ---------- */

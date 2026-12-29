@@ -14,13 +14,14 @@
 <link rel="stylesheet" href="estilos/sorbetes.css">
 <link rel="stylesheet" href="estilos/ventanas.css">
 <link rel="stylesheet" href="estilos/martes.css">
+<link rel="stylesheet" href="estilos/menu.css">
 </head>
 <body>
 <header class="barra">
   <p class="marca">Sorbeto Lato'<span>Así tal cual</span></p>
-  <nav>
-    <button type="button" class="abrir-menu">Menú</button>
-    <button type="button" class="abrir-pedido">Pedido<b hidden></b></button>
+  <nav aria-label="Productos">
+    <div class="tickets"></div>
+    <button type="button" class="ticket abrir-pedido">Pedido<b hidden></b></button>
   </nav>
 </header>
 
@@ -107,6 +108,14 @@
   </div>
 </section>
 
+<section class="menu" id="menu" aria-labelledby="menu-titulo">
+  <h2 class="solo-lector" id="menu-titulo">Menú</h2>
+  <div class="pestanas" role="group" aria-label="¿Qué quieres ver?"></div>
+  <div class="tablero"></div>
+  <button type="button" class="ver-bebidas">¿Algo de tomar? Elige tu gaseosa en el pedido <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+  <p class="menu-demo">Demo: imágenes referenciales</p>
+</section>
+
 <!-- Los martes, codigo/martes.js la pone de primera -->
 <section class="martes" id="martes" aria-roledescription="carrusel" aria-labelledby="martes-titulo">
   <div class="afiches" aria-hidden="true"></div>
@@ -126,12 +135,6 @@
 </section>
 </main>
 
-<dialog class="hoja ventana-menu" aria-labelledby="menu-titulo">
-  <div class="ventana-cabeza"><h2 id="menu-titulo">Menú</h2><button type="button" class="cerrar" aria-label="Cerrar el menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
-  <div class="ventana-cuerpo"></div>
-  <button type="button" class="boton-grande menu-pie" hidden></button>
-</dialog>
-
 <dialog class="hoja ventana-pedido" aria-labelledby="pedido-titulo">
   <div class="ventana-cabeza"><h2 id="pedido-titulo">Tu pedido</h2><button type="button" class="cerrar" aria-label="Cerrar el pedido"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
   <div class="ventana-cuerpo">
@@ -139,6 +142,7 @@
       <div class="deshacer" role="status" hidden><span></span><button type="button">Deshacer</button></div>
       <ul class="pedido-lista"></ul>
       <div class="nada-aun"><p>Todavía no agregas nada</p><button type="button" class="boton-grande ir-menu">Ver el menú</button></div>
+      <section class="extras" aria-labelledby="extras-titulo"><h3 id="extras-titulo">¿Algo de tomar?</h3></section>
     </div>
     <div class="empaque">
       <div class="mesa"><div class="funda" aria-hidden="true">
@@ -173,6 +177,7 @@
 <p class="solo-lector" aria-live="polite"></p>
 
 <script src="datos/menu.js"></script>
+<script src="datos/vitrina.js"></script>
 <script src="datos/promos.js"></script>
 <script src="datos/local.js"></script>
 <script src="datos/portada.js"></script>
@@ -187,6 +192,8 @@
 <script src="codigo/arma-alitas.js"></script>
 <script src="codigo/arma-sorbete.js"></script>
 <script src="codigo/ventanas.js"></script>
+<script src="codigo/menu.js"></script>
 <script src="codigo/martes.js"></script>
+<script src="codigo/tickets.js"></script>
 </body>
 </html>

@@ -60,6 +60,18 @@ const MENU = {
       { id: "grande",  nombre: "Grande",  precio: 3.50 },
     ],
   },
+  papas: {
+    nombre: "Porción de papas",
+    foto: "papas.webp",
+    /* PRECIOS DE EJEMPLO. Cuando pongas los reales, cambia
+       preciosDeEjemplo a false y se quita el aviso de la tarjeta. */
+    preciosDeEjemplo: true,
+    opciones: [
+      { id: "pequena", nombre: "Pequeña", precio: 1.00 },
+      { id: "mediana", nombre: "Mediana", precio: 1.50 },
+      { id: "grande",  nombre: "Grande",  precio: 2.00 },
+    ],
+  },
   popCorn: {
     nombre: "Pop corn chicken",
     foto: "popcorn-grande.webp",

@@ -43,6 +43,7 @@ WhatsApp salen solos.
 | Alitas con papas | `alitas` | `4`, `6`, `8`, `10`, `15`, `20`, `30` |
 | Papi carne | `papiCarne` | `pequena`, `grande` |
 | Papas bacon | `papasBacon` | `pequena`, `grande` |
+| Porción de papas | `papas` | `pequena`, `mediana`, `grande` |
 | Pop corn chicken | `popCorn` | `pequena`, `grande` |
 | Gaseosa | `gaseosa` | `personal` |
 | Sorbete sencillo | `sorbetesSencillos` | `7oz`, `12oz`, `16oz` |
@@ -63,6 +64,9 @@ El color de las letras se elige solo para que se lean.
 - **Cambiar su precio:** cambia el número de `precio`, con punto: `4.25`.
 - **Enseñar la demo un día que no es martes:** arriba del archivo, cambia
   `probarHoy: false` por `probarHoy: true`. Al terminar, vuelve a `false`.
+
+- **Cambiar los precios de la porción de papas** (hoy son de ejemplo): en
+  `datos/menu.js`, busca `papas:`, cambia los precios y pon `preciosDeEjemplo: false`.
 
 ## Si algo sale mal
 
