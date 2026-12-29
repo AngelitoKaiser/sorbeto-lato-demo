@@ -1,0 +1,46 @@
+.martes { position: relative; height: 100svh; min-height: 560px; overflow: hidden; background: var(--afiche); color: var(--martes); }
+.barra.sobre-martes { color: var(--martes); }
+.afiches { position: absolute; z-index: 0; inset: 0; overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; }
+.afiches canvas { position: absolute; top: 0; height: 100%; }
+/* Las mitades esperan escondidas detrás del afiche: así ya están cargadas al rasgar */
+.afiche { left: 0; width: 100%; z-index: 0; }
+.mitad, .tapa { z-index: 1; }
+.afiche.debajo { z-index: 2; }
+.afiche.visible { z-index: 3; }
+.rasgando .mitad { z-index: 4; will-change: transform; }
+.rasgando .mitad:nth-last-child(3) { z-index: 5; }
+.rasgando .tapa { z-index: 6; }
+.mitad:nth-last-child(3) { transform-origin: 0 100%; }
+.mitad:nth-last-child(2) { transform-origin: 100% 100%; }
+
+.martes-pie { position: absolute; z-index: 1; inset: auto 0 0; padding: 4px 16px calc(env(safe-area-inset-bottom) + 10px); pointer-events: none; }
+.primera .martes-pie { bottom: 34px; }
+.martes-pie button { pointer-events: auto; }
+.martes-control { display: flex; align-items: center; margin-right: -10px; }
+.martes-dia { flex: 1; font-size: 17px; font-weight: 700; }
+.martes-puntos { display: flex; }
+.martes-pedir { width: 100%; min-height: 54px; border-radius: 16px; background: var(--martes); color: var(--afiche); font-size: 18px; font-weight: 700; }
+.martes-pedir:active { transform: translateY(2px); }
+.martes [hidden] { display: none; }
+.cuenta-atras { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.cuenta-atras p { min-height: 54px; padding: 6px 0 5px; border-radius: 12px; background: var(--martes); color: var(--afiche); text-align: center; font-size: 13px; line-height: 1.1; font-weight: 700; }
+.cuenta-atras b { display: block; font: 400 27px/1.1 Anton, Impact, sans-serif; font-variant-numeric: tabular-nums; }
+.martes-demo { grid-column: 1 / -1; padding-top: 8px; text-align: center; font-size: 12px; line-height: 1; }
+.martes-baja { position: absolute; z-index: 1; inset: auto 0 0; }
+
+/* ---------- Armar el combo ---------- */
+.combo-trae { font-size: 17px; line-height: 1.35; margin-bottom: 20px; }
+.combo-grupo + .combo-grupo { margin-top: 28px; }
+.combo-grupo h3 { font-size: 19px; line-height: 1.25; margin-bottom: 10px; }
+.combo-grupo .nota { margin-bottom: 12px; font-size: 16px; }
+.ventana-combo .botella { grid-template-rows: 116px 1fr; }
+.ventana-combo [aria-pressed=true] { background: #cf2a1e; color: #fff; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips button { min-height: 44px; padding: 0 14px 0 10px; border-radius: 12px; background: #fbe9c4; display: flex; align-items: center; gap: 8px; font-size: 16px; }
+.chips i { width: 24px; height: 24px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgb(44 18 6 / .28); }
+.agregar-combo { flex: none; width: calc(100% - 32px); margin: 10px 16px calc(env(safe-area-inset-bottom) + 14px); }
+
+@media (min-width: 760px) {
+  .martes-pie { padding-inline: 32px; padding-bottom: 14px; display: grid; grid-template-columns: 1fr 340px; gap: 4px 24px; align-items: center; }
+  .martes-dia { flex: none; order: 1; margin-left: 20px; }
+}

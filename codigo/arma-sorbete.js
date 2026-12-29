@@ -181,7 +181,7 @@
   const botonesTipo = TIPOS.map((t) => boton(".tipos", "", () => verTipo(t)));
   const botones = sabores.map((s, i) => {
     const b = boton(".sabores", "", () => irA(i)), bola = crear("", b, "i");
-    bola.style.background = s.colores[1] ? `linear-gradient(125deg, ${s.colores[0]} 50%, ${s.colores[1]} 50%)` : s.extra ? `linear-gradient(125deg, ${s.colores[0]} 62%, #3a1d10 62%)` : s.colores[0];
+    bola.style.background = colorDeBola(s);
     b.append(s.nombre);
     return b;
   });

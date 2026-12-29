@@ -1,8 +1,8 @@
-.asoma {
+.asoma, .martes-baja {
   position: relative; display: flex; justify-content: center; align-items: center; gap: 6px; height: 34px;
   background: #f3dcae; color: #4a0d08; font-weight: 700; font-size: 15px; text-decoration: none;
 }
-.asoma svg { width: 18px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.asoma svg, .martes-baja svg { width: 18px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 
 [hidden] { display: none !important; }
 

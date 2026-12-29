@@ -111,10 +111,12 @@
     arrancar();
   }
 
+  // Alitas de un combo de Martes Loco: la cantidad queda fija y al terminar vuelven al combo
+  let paraCombo = null;
   function terminar(si) {
     completo = si;
     botonAgregar.setAttribute("aria-disabled", !si);
-    botonAgregar.textContent = si ? `Agregar ${total} alitas · ${dinero(opcion.precio)}` : "Baña todas para agregar";
+    botonAgregar.textContent = si && paraCombo ? "Listo, volver a mi combo" : si ? `Agregar ${total} alitas · ${dinero(opcion.precio)}` : "Baña todas para agregar";
   }
 
   let precio = 0, cuadroPrecio = 0, metaPrecio = null;
@@ -209,10 +211,16 @@
   document.querySelectorAll("[data-atajo]").forEach((b) => (b.onclick = () => atajos[b.dataset.atajo]()));
   botonAgregar.onclick = () => {
     if (!completo) return avisar($(".faltan").textContent);
+    const elegidos = Object.fromEntries(aderezos.map((a, k) => [a.nombre, cuantas(k)]).filter(([, n]) => n));
+    if (paraCombo) {
+      const { volver } = paraCombo;
+      elegirAlitas(opcion.id);
+      return volver(elegidos);
+    }
     // Vuela una copia de la bandeja tal como quedó
     const y = zona.offsetTop, h = B.y + B.h - y, r = lienzo.getBoundingClientRect();
     const copia = lienzoDe(B.w * dpr, h * dpr, (c) => c.drawImage(lienzo, -B.x * dpr, -y * dpr));
-    const producto = { seccion: "alitas", opcion: opcion.id, aderezos: Object.fromEntries(aderezos.map((a, k) => [a.nombre, cuantas(k)]).filter(([, n]) => n)) };
+    const producto = { seccion: "alitas", opcion: opcion.id, aderezos: elegidos };
     agregarAlPedido(producto, copia, { left: r.left + B.x, top: r.top + y, width: B.w, height: h });
   };
 
@@ -562,7 +570,15 @@
   }
 
   /* ---------- Inicio ---------- */
-  window.elegirAlitas = (id) => elegir(opciones.find((o) => o.id === id));
+  window.elegirAlitas = (id, combo = null) => {
+    paraCombo = combo;
+    seccion.classList.toggle("para-combo", !!combo);
+    if (combo) $(".alitas-combo span").textContent = `Para tu combo ${combo.nombre}`;
+    elegir(opciones.find((o) => o.id === id));
+    terminar(completo);
+    medir();
+  };
+  $(".alitas-combo button").onclick = () => { const { volver } = paraCombo; elegirAlitas(opcion.id); volver(null); };
   seccion.addEventListener("mostrar", medir);
   window.addEventListener("resize", () => { if (seccion.clientWidth !== W || seccion.clientHeight !== H) medir(); });
   $(".pomos").addEventListener("scroll", medir, { passive: true });

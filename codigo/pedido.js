@@ -8,11 +8,15 @@ const PEDIDO = (() => {
   let productos = [], modo = null; // modo: "local" o "llevar"
   const oyentes = [];
 
-  const opcionDe = (p) => MENU[p.seccion]?.opciones.find((o) => o.id === p.opcion);
-  const huella = (p) => [p.seccion, p.opcion, p.sabor || "", p.aderezos ? Object.entries(p.aderezos).sort().join() : ""].join("|");
+  const opcionDe = (p) => (p.seccion === "combo" ? COMBOS.buscar(p.opcion) : MENU[p.seccion]?.opciones.find((o) => o.id === p.opcion));
+  const huella = (p) => [p.seccion, p.opcion, p.sabor || "", p.aderezos ? Object.entries(p.aderezos).sort().join() : "", ...(p.elegidos || []).map(huella).sort()].join("|");
   function valido(p) {
     const o = opcionDe(p);
     if (!o || !(p.cantidad > 0)) return false;
+    if (p.seccion === "combo") {
+      const trae = (lista) => lista.map((u) => u.seccion + u.opcion).sort().join();
+      return (p.elegidos || []).every((u) => u.seccion !== "combo" && valido({ ...u, cantidad: 1 })) && trae(p.elegidos || []) === trae(COMBOS.unidades(o));
+    }
     if (MENU[p.seccion].sabores) return MENU[p.seccion].sabores.some((s) => s.nombre === p.sabor && s.activo);
     if (p.seccion !== "alitas") return true;
     const suma = Object.entries(p.aderezos || {}).reduce((t, [n, c]) => (MENU.alitas.aderezos.some((a) => a.nombre === n && a.activo) ? t + c : NaN), 0);
@@ -33,11 +37,22 @@ const PEDIDO = (() => {
   const minuscula = (n) => (n === n.toUpperCase() ? n : n.toLowerCase()); // BBQ se queda igual
   function nombre(p) {
     const o = opcionDe(p);
+    if (p.seccion === "combo") return "Combo " + o.nombre;
     if (p.seccion === "alitas") return `${parseInt(o.id, 10)} alitas con papas`;
     if (p.seccion.startsWith("sorbetes")) return `${MENU[p.seccion].uno} de ${o.nombre}`;
     return `${MENU[p.seccion].uno || MENU[p.seccion].nombre} ${o.nombre.toLowerCase()}`;
   }
+  // Lo que trae un combo, un renglón por producto; los iguales van juntos
+  function contenido(p) {
+    const cuenta = new Map();
+    for (const u of p.elegidos) {
+      const t = nombre(u) + (detalle(u) ? ": " + detalle(u) : "");
+      cuenta.set(t, (cuenta.get(t) || 0) + 1);
+    }
+    return [...cuenta].map(([t, n]) => (n > 1 ? n + " x " : "") + t);
+  }
   function detalle(p) {
+    if (p.elegidos) return contenido(p).join("\n");
     if (p.sabor) return p.sabor;
     if (!p.aderezos) return "";
     return Object.entries(p.aderezos).filter(([, n]) => n).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "es")).map(([a, n]) => `${n} ${minuscula(a)}`).join(", ");
@@ -52,7 +67,7 @@ const PEDIDO = (() => {
   }
   const total = () => subtotal() + recargo();
   // "10 alitas con papas: 3 BBQ, 3 honey mustard, 3 maracuyá, 1 picante. $8.00"
-  const renglon = (p) => `${p.cantidad > 1 ? p.cantidad + " x " : ""}${nombre(p)}${detalle(p) ? ": " + detalle(p) : ""}. ${dinero(precio(p) * p.cantidad)}`;
+  const renglon = (p) => p.elegidos ? [`${p.cantidad > 1 ? p.cantidad + " x " : ""}${nombre(p)} (Martes Loco). ${dinero(precio(p) * p.cantidad)}`, ...contenido(p)].join("\n   - ") : `${p.cantidad > 1 ? p.cantidad + " x " : ""}${nombre(p)}${detalle(p) ? ": " + detalle(p) : ""}. ${dinero(precio(p) * p.cantidad)}`;
   function mensaje() {
     const lineas = [`Hola, ${LOCAL.nombre}. Quiero hacer este pedido:`, "", ...productos.map((p) => "• " + renglon(p)), ""];
     if (modo === "llevar") lineas.push(LOCAL.paraLlevar.recargo === null ? "Para llevar (recargo por confirmar)" : `Para llevar${recargo() ? ": +" + dinero(recargo()) : ""}`);
@@ -61,7 +76,11 @@ const PEDIDO = (() => {
     return lineas.join("\n");
   }
 
+  // Los combos solo se piden los martes, aunque se hayan agregado ese día
+  const fueraDeDia = () => !COMBOS.esHoy() && productos.some((p) => p.seccion === "combo");
+
   return {
+    fueraDeDia, refrescar: () => oyentes.forEach((f) => f()),
     dinero, nombre, detalle, completo, precio, unidades, total, recargo, mensaje, huella,
     get productos() { return productos; },
     get modo() { return modo; },
@@ -91,12 +110,21 @@ function fotoSuelta(nombre) {
     img.src = "fotos/" + nombre;
   }));
 }
-function miniatura(p, turno) { // turno: promesa que hay que esperar antes de dibujar
-  const l = document.createElement("canvas"), N = (l.width = l.height = 220), c = l.getContext("2d");
+// turno: promesa que hay que esperar antes de dibujar; lado: en píxeles
+function miniatura(p, turno, lado = 220) {
+  const l = document.createElement("canvas"), N = 220, c = l.getContext("2d");
+  l.width = l.height = lado;
+  c.scale(lado / N, lado / N);
   l.setAttribute("aria-hidden", "true");
   const centrar = (img, w = N, x = N / 2, y = N / 2) => { const h = (w * img.height) / img.width; c.drawImage(img, x - w / 2, y - h / 2, w, h); };
   const dibujar = async () => {
-    if (p.seccion === "hamburguesas") {
+    if (p.seccion === "combo") {
+      // Un producto de cada tipo, el primero adelante
+      const tipos = p.elegidos.filter((u, i, t) => t.findIndex((x) => x.seccion === u.seccion) === i).slice(0, 2).map((u) => miniatura(u));
+      await Promise.all(tipos.map((t) => t.lista));
+      if (tipos[1]) c.drawImage(tipos[1], 78, 0, 150, 150);
+      c.drawImage(tipos[0], 0, tipos[1] ? 60 : 20, 160, 160);
+    } else if (p.seccion === "hamburguesas") {
       const capas = MENU.hamburguesas.opciones.find((o) => o.id === p.opcion).capas.map((id) => CAPAS[id]);
       const fotos = await Promise.all(capas.map((k) => fotoSuelta(k.foto)));
       const alto = capas.reduce((t, k) => t + k.grosor, 0), w = Math.min(N * 0.94, (N * 0.8) / (alto + 0.1));

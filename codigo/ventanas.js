@@ -23,7 +23,7 @@
     v.querySelector(".cerrar").onclick = () => v.close();
   }
   window.abrirMenu = () => abrir(menu);
-  function abrirPedido() { verEmpaque(false); abrir(carrito); pintarLista(); traerFunda(); }
+  function abrirPedido() { verEmpaque(false); abrir(carrito); pintar(); traerFunda(); }
   $(".abrir-menu").onclick = abrirMenu;
   botonPedido.onclick = abrirPedido;
   $(".menu-pie").onclick = abrirPedido;
@@ -113,6 +113,13 @@
     const cuerpo = $(".ventana-menu .ventana-cuerpo");
     const ir = (seccion, antes) => () => { menu.close(); irASeccion(seccion); antes(); };
     const sorbete = (clave) => grupo(MENU[clave].nombre, clave, { seccion: clave }, activos(MENU[clave].sabores), (o) => ir("sorbetes", () => elegirSorbete(clave, o.id))());
+    if (COMBOS.lista.length) {
+      const b = crear("button", "menu-martes"), estado = crear("span");
+      b.append(crear("b", "", "Martes Loco"), estado);
+      b.onclick = () => { menu.close(); irAMartes(); };
+      cuentas.push(() => (estado.textContent = COMBOS.esHoy() ? "Hoy: ver los combos" : "Vuelve el martes"));
+      cuerpo.append(b);
+    }
     cuerpo.append(
       grupo("Hamburguesas", "hamburguesas", { seccion: "hamburguesas", opcion: "completa" }),
       grupo("Alitas", "alitas", { seccion: "alitas" }, `${MENU.alitas.nota}. Aderezos: ${activos(MENU.alitas.aderezos)}`, (o) => ir("alitas", () => elegirAlitas(o.id))()),
@@ -186,8 +193,10 @@
     r.hidden = PEDIDO.modo !== "llevar" || recargo === 0;
     r.textContent = recargo === null ? "Para llevar tiene un valor adicional, por confirmar" : `Para llevar: +${dinero(PEDIDO.recargo())}${por === "producto" ? ` (${dinero(recargo)} por producto)` : ""}`;
     $(".pedido-total b").textContent = dinero(PEDIDO.total());
-    $(".empacar").setAttribute("aria-disabled", !PEDIDO.modo);
-    $(".empacar").textContent = PEDIDO.modo ? "Empacar pedido" : "Elige: ¿aquí o para llevar?";
+    const tarde = PEDIDO.fueraDeDia();
+    $(".solo-martes").hidden = !tarde;
+    $(".empacar").setAttribute("aria-disabled", tarde || !PEDIDO.modo);
+    $(".empacar").textContent = tarde ? "Quita el combo para seguir" : PEDIDO.modo ? "Empacar pedido" : "Elige: ¿aquí o para llevar?";
   }
   document.querySelectorAll("[data-modo]").forEach((b) => (b.onclick = () => (PEDIDO.modo = b.dataset.modo)));
   $(".ir-menu").onclick = () => window.abrirMenu();
@@ -213,8 +222,10 @@
     $("#pedido-titulo").textContent = si ? "Empacando tu pedido" : "Tu pedido";
   }
   async function empacar() {
-    if (!PEDIDO.modo) {
-      return void $(".modos").animate([{ transform: "none" }, { transform: "translateX(-6px)" }, { transform: "translateX(6px)" }, { transform: "none" }], { duration: sinMovimiento.matches ? 0 : 220 });
+    const falta = PEDIDO.fueraDeDia() ? ".solo-martes" : !PEDIDO.modo && ".modos";
+    if (falta) {
+      pintar();
+      return void $(falta).animate([{ transform: "none" }, { transform: "translateX(-6px)" }, { transform: "translateX(6px)" }, { transform: "none" }], { duration: sinMovimiento.matches ? 0 : 220 });
     }
     verEmpaque(true);
     const esta = vez, seguir = () => esta === vez;
@@ -251,7 +262,14 @@
   }
   $(".empacar").onclick = empacar;
   $(".volver").onclick = () => verEmpaque(false);
-  enviar.onclick = () => ($(".otro-pedido").hidden = false);
+  enviar.onclick = (e) => {
+    if (PEDIDO.fueraDeDia()) { // se acabó el martes con el pedido ya empacado
+      e.preventDefault();
+      verEmpaque(false);
+      return pintar();
+    }
+    $(".otro-pedido").hidden = false;
+  };
   $(".otro-pedido").onclick = () => { PEDIDO.vaciar(); verEmpaque(false); };
 
   PEDIDO.alCambiar(pintar);

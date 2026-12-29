@@ -31,6 +31,9 @@ const TIEMPOS = {
   vuelo: 0.65,            // el producto vuela al carrito
   empacarCada: 0.16,      // diferencia entre un producto y otro al caer en la funda
 
+  // Martes Loco
+  rasgar: 0.62,           // la grieta baja y las dos mitades caen
+
   // Siempre
   hojas: 11,              // vaivén de las sombras de hojas
 };

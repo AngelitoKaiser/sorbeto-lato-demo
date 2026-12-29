@@ -262,7 +262,7 @@ function ajustarNombre(lineas, partes, alto, hueco, W) {
 
   document.querySelectorAll("[data-paso]").forEach((b) => (b.onclick = () => irA(destino + +b.dataset.paso)));
   addEventListener("keydown", (e) => {
-    if (scrollY > innerHeight / 2) return; // la portada ya no está a la vista
+    if (Math.abs(escena.getBoundingClientRect().top) > innerHeight / 2) return; // no está a la vista
     if (e.key === "ArrowRight") irA(destino + 1);
     if (e.key === "ArrowLeft") irA(destino - 1);
   });
@@ -356,6 +356,8 @@ function ajustarNombre(lineas, partes, alto, hueco, W) {
     medir();
     const animaciones = preparar();
     await Promise.race([cuartos[0].listo, tope(8000)]);
+    // Los martes va debajo de Martes Loco: la comida cae cuando se llega a ella
+    await new Promise((r) => new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); r(); } }, { threshold: 0.3 }).observe(escena));
     requestAnimationFrame(() => animaciones.forEach((a) => a.play()));
   });
   document.fonts.ready.then(medir);

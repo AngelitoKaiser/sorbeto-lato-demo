@@ -10,6 +10,7 @@ El trabajo va en la rama `pruebas`; no se publica desde `main`.
 | Capas de cada hamburguesa | `datos/menu.js` (`capas`) |
 | Aderezos (nombre, color, efecto, activo) | `datos/menu.js` (`aderezos`) |
 | Gaseosas (nombre, foto, activo) | `datos/menu.js` (`gaseosa`) |
+| Combos de Martes Loco | `datos/promos.js` |
 | Duración de las animaciones | `datos/tiempos.js` |
 | WhatsApp y recargo para llevar | `datos/local.js` |
 | Una foto | `fotos/`, con el mismo nombre y fondo transparente |
@@ -21,8 +22,7 @@ Si una foto nueva tiene fondo, `herramientas/recortar.py` explica cómo quitarlo
 
 Son imágenes referenciales. Reemplázalas con el mismo nombre (formato WebP,
 fondo transparente, recortadas al borde del producto). Las alitas y el pomo van
-sin color: el del aderezo lo pone el código. Falta la foto de la
-Coca-Cola: mientras tanto se dibuja una botella sin marca.
+sin color: el del aderezo lo pone el código.
 
 Un sorbete con foto propia lleva `foto` e `ingredientes` en `datos/menu.js`
 (hoy los 22). Si a uno le quitas la foto, usa un vaso pintado por código.

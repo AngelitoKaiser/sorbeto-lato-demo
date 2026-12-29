@@ -21,6 +21,12 @@
 .cantidades button { min-height: 44px; padding: 0; border-radius: 12px; background: #fff6df; font-weight: 700; font-size: 18px; }
 .cantidades [aria-pressed=true] { background: #2c1206; color: #ffe9b8; }
 
+.alitas-combo { display: none; justify-content: space-between; align-items: center; min-height: 44px; padding: 0 4px 0 14px; border-radius: 12px; background: #2c1206; color: #ffe9b8; font-size: 16px; font-weight: 700; }
+.alitas-combo button { min-height: 44px; padding: 0 10px; font-size: 15px; text-decoration: underline; text-underline-offset: 3px; }
+.para-combo .alitas-combo { display: flex; }
+.para-combo .cantidades { display: none; }
+.para-combo .banar-precio { visibility: hidden; }
+
 .bandeja { flex: 1; min-height: 0; }
 .de-cinco, .limpiar { position: absolute; right: 0; top: 0; min-height: 40px; padding: 0 12px; border-radius: 12px; background: #fff6df; font-size: 14px; font-weight: 700; }
 .limpiar { right: auto; left: 0; }

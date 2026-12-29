@@ -21,6 +21,8 @@ html:has(.hoja[open]) { overflow: hidden; }
 .boton-grande[aria-disabled=true] { background: rgb(53 19 13 / .14); color: #35130d; }
 
 /* ---------- Menú ---------- */
+.menu-martes { width: 100%; min-height: 62px; margin-bottom: 26px; padding: 8px 16px; border-radius: 16px; background: #d92d1c; color: #fff3d6; display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 16px; text-align: right; }
+.menu-martes b { font: 400 27px/1.1 Anton, Impact, sans-serif; white-space: nowrap; }
 .grupo + .grupo { margin-top: 30px; }
 .grupo-cabeza { display: grid; grid-template-columns: 78px 1fr; gap: 14px; align-items: center; margin-bottom: 6px; }
 .grupo-cabeza canvas { width: 78px; height: 78px; }
@@ -45,6 +47,8 @@ html:has(.hoja[open]) { overflow: hidden; }
 .pedido-lista li { display: grid; grid-template-columns: 72px 1fr auto; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid rgb(53 19 13 / .16); }
 .pedido-lista canvas { width: 72px; height: 72px; }
 .que-nombre { font-size: 17px; line-height: 1.2; font-weight: 700; }
+.que .nota { white-space: pre-line; }
+.solo-martes { padding: 10px 14px; border-radius: 12px; background: #35130d; color: #fff3d6; font-size: 15px; line-height: 1.35; }
 .que-precio { font-size: 17px; margin-top: 3px; font-variant-numeric: tabular-nums; }
 .pasos { display: flex; align-items: center; }
 .pasos button { width: 44px; height: 44px; padding: 0; border-radius: 12px; background: #f3dcae; font-size: 24px; font-weight: 700; line-height: 1; }

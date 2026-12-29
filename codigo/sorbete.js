@@ -78,3 +78,6 @@ function pintarBebida(lienzo, foto, [base, veta], extra, n = 900) {
   capa();
   c.globalCompositeOperation = "source-over";
 }
+
+/* Bolita de color de un sabor, para los botones */
+const colorDeBola = (s) => s.colores[1] ? `linear-gradient(125deg, ${s.colores[0]} 50%, ${s.colores[1]} 50%)` : s.extra ? `linear-gradient(125deg, ${s.colores[0]} 62%, #3a1d10 62%)` : s.colores[0];

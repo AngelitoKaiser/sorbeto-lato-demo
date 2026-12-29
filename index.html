@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="estilos/alitas.css">
 <link rel="stylesheet" href="estilos/sorbetes.css">
 <link rel="stylesheet" href="estilos/ventanas.css">
+<link rel="stylesheet" href="estilos/martes.css">
 </head>
 <body>
 <header class="barra">
@@ -69,6 +70,7 @@
     <p class="faltan" role="status"></p>
     <p class="banar-precio"></p>
   </div>
+  <p class="alitas-combo"><span></span><button type="button">Volver al combo</button></p>
   <div class="cantidades" role="group" aria-label="¿Cuántas alitas?"></div>
   <div class="bandeja">
     <button type="button" class="limpiar" hidden>Limpiar</button>
@@ -102,6 +104,24 @@
     <div class="tipos" role="group" aria-label="Tipo de sorbete"></div>
     <div class="sabores" role="group" aria-label="Sabor"></div>
     <button type="button" class="agregar agregar-sorbete"></button>
+  </div>
+</section>
+
+<!-- Los martes, codigo/martes.js la pone de primera -->
+<section class="martes" id="martes" aria-roledescription="carrusel" aria-labelledby="martes-titulo">
+  <div class="afiches" aria-hidden="true"></div>
+  <h2 class="solo-lector" id="martes-titulo">Martes Loco</h2>
+  <p class="solo-lector martes-texto" aria-live="polite"></p>
+  <div class="martes-pie">
+    <div class="martes-control">
+      <p class="martes-dia"></p>
+      <button type="button" class="flecha" data-rasga="-1" aria-label="Combo anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button>
+      <div class="martes-puntos"></div>
+      <button type="button" class="flecha" data-rasga="1" aria-label="Combo siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8"/></svg></button>
+    </div>
+    <button type="button" class="martes-pedir"></button>
+    <div class="cuenta-atras" role="timer"></div>
+    <p class="martes-demo">Demo: imágenes referenciales</p>
   </div>
 </section>
 </main>
@@ -139,25 +159,34 @@
   <div class="pedido-pie">
     <div class="modos" role="group" aria-label="¿Aquí o para llevar?"><button type="button" data-modo="local">Comer aquí</button><button type="button" data-modo="llevar">Para llevar</button></div>
     <p class="nota recargo" hidden></p>
+    <p class="solo-martes" role="status" hidden>Los combos de Martes Loco solo se piden los martes. Quítalos para enviar lo demás.</p>
     <p class="pedido-total">Total <b></b></p>
     <button type="button" class="boton-grande empacar"></button>
   </div>
+</dialog>
+<dialog class="hoja ventana-combo" aria-labelledby="combo-titulo">
+  <div class="ventana-cabeza"><h2 id="combo-titulo"></h2><button type="button" class="cerrar" aria-label="Cerrar el combo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
+  <div class="ventana-cuerpo"></div>
+  <button type="button" class="boton-grande agregar-combo"></button>
 </dialog>
 <p class="aviso" role="status"></p>
 <p class="solo-lector" aria-live="polite"></p>
 
 <script src="datos/menu.js"></script>
+<script src="datos/promos.js"></script>
 <script src="datos/local.js"></script>
 <script src="datos/portada.js"></script>
 <script src="datos/capas.js"></script>
 <script src="datos/tiempos.js"></script>
 <script src="codigo/sorbete.js"></script>
 <script src="codigo/alitas.js"></script>
+<script src="codigo/combos.js"></script>
 <script src="codigo/pedido.js"></script>
 <script src="codigo/portada.js"></script>
 <script src="codigo/hamburguesa.js"></script>
 <script src="codigo/arma-alitas.js"></script>
 <script src="codigo/arma-sorbete.js"></script>
 <script src="codigo/ventanas.js"></script>
+<script src="codigo/martes.js"></script>
 </body>
 </html>

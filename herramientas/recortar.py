@@ -283,6 +283,55 @@ def gaseosa(archivo, ancho):
     guardar(limpiar_borde(rgb, dentro), suavizar(dentro), f"{Path(archivo).stem}.webp", ancho)
 
 
+def gaseosa_en_negro(archivo, ancho):
+    """Botella sobre fondo negro: de cada fila se toma de borde a borde."""
+    im = Image.open(ORIGEN / "fotos" / archivo).convert("RGB")
+    rgb = np.asarray(im.resize((im.width * 2, im.height * 2), Image.LANCZOS)).astype(np.float32)
+    m = nd.binary_closing(rgb.max(2) > 14, iterations=5)
+    m = mayor(nd.binary_opening(m, iterations=2))
+    x = np.arange(m.shape[1])
+    dentro = np.zeros_like(m)
+    for y in np.flatnonzero(m.any(1)):
+        lado = np.flatnonzero(m[y])
+        dentro[y] = (x >= lado[0]) & (x <= lado[-1])
+    dentro = nd.binary_opening(nd.median_filter(dentro, 9), iterations=6)
+    guardar(limpiar_borde(rgb, dentro), suavizar(dentro), f"{Path(archivo).stem}.webp", ancho)
+
+
+def papel():
+    """Del papel rasgado salen: las dos orillas (rasgado-izq/der.webp), por
+    dónde pasa cada una (se imprime; va en codigo/martes.js) y la textura."""
+    rgb = leer("fotos/papel-rasgado.jpg")
+    hoja = nd.gaussian_filter(rgb.mean(2), 1) > 190
+    y0, y1 = 312, 2236
+    medio = rgb.shape[1] // 2
+    ruido = np.random.default_rng(4)
+    lineas = {}
+    for lado in ("izq", "der"):
+        filas = [np.flatnonzero(f) for f in hoja[y0:y1]]
+        if lado == "izq":
+            borde = np.array([f[f < medio].max() for f in filas], float)
+        else:
+            borde = np.array([f[f > medio].min() for f in filas], float)
+        s = 1 if lado == "izq" else -1
+        grueso = 30 + 5 * nd.zoom(ruido.normal(size=170), len(borde) / 170, order=1)[: len(borde)].clip(-2, 2)
+        dentro = nd.gaussian_filter1d(borde, 16) - s * grueso
+        x0 = int(min(borde.min(), dentro.min())) - 6
+        x1 = int(max(borde.max(), dentro.max())) + 7
+        x = np.arange(x0, x1)[None]
+        hacia = np.clip(s * (x - dentro[:, None]) / 3, 0, 1)
+        afuera = nd.gaussian_filter(hoja[y0:y1, x0:x1].astype(np.float32), 1)
+        parte = np.clip((rgb[y0:y1, x0:x1] - 200) * 1.25 + 208, 0, 255)
+        k = 1000 / (y1 - y0)
+        guardar(parte, hacia * afuera, f"rasgado-{lado}.webp", round((x1 - x0) * k), recortar=False)
+        centro = nd.gaussian_filter1d((borde + dentro) / 2, 3)
+        lineas[lado] = [round(float(v)) for v in (centro[np.linspace(0, len(centro) - 1, 81).astype(int)] - x0) * k]
+    print(lineas)
+    t = rgb[y0:y1, 160:650].mean(2)
+    t = np.clip(255 - (np.percentile(t, 98) - t) * 1.7, 0, 255)
+    Image.fromarray(t.astype(np.uint8)).resize((360, 1000), Image.LANCZOS).save(DESTINO / "papel.webp", quality=70, method=6)
+
+
 def funda():
     """Funda de papel en 3 fotos con el mismo encuadre: abierta, su cara de
     adelante (tapa los productos que caen dentro) y cerrada."""
@@ -308,6 +357,8 @@ INGREDIENTES = ["fresa", "mango", "caramelo", "galleta", "chocolate-blanco", "av
                 "durazno", "menta", "pasas", "pina", "chocolate", "coco"]
 
 TAREAS = {
+    "papel": papel,
+    "gaseosa-coca-cola": lambda: gaseosa_en_negro("gaseosa-coca-cola.jpg", 200),
     "gaseosa-fanta": lambda: gaseosa("gaseosa-fanta.jpg", 160),
     "gaseosa-fioravanti": lambda: gaseosa("gaseosa-fioravanti.png", 240),
     "gaseosa-sprite": lambda: gaseosa("gaseosa-sprite.png", 200),
