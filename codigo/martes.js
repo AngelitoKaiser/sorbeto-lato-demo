@@ -124,7 +124,7 @@
       estirar(c, "LOCO", M, arriba + t * 0.46, W - M * 2, t * 0.54);
       zona = [M - 6, arriba + A * 0.36, W - M * 2 + 12, A * 0.4];
       texto = [M, arriba + A * 0.81, W - M * 2];
-      d = Math.min(W * 0.33, A * 0.27);
+      d = Math.min(W * 0.33, A * 0.22);
     }
     productos(c, fotos, ...zona);
     // Nombre y lo que incluye; a la derecha queda sitio para el círculo

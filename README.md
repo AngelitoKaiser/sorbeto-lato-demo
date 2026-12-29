@@ -15,6 +15,8 @@ El trabajo va en la rama `pruebas`; no se publica desde `main`.
 | WhatsApp y recargo para llevar | `datos/local.js` |
 | Una foto | `fotos/`, con el mismo nombre y fondo transparente |
 
+Paso a paso para agregar un combo: [GUIA.md](GUIA.md).
+
 Para verla en la computadora, abre `index.html`.
 Si una foto nueva tiene fondo, `herramientas/recortar.py` explica cómo quitarlo.
 

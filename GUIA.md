@@ -1,0 +1,80 @@
+# Cómo agregar un combo a Martes Loco
+
+Todo se hace en un solo archivo: `datos/promos.js`. Se puede desde el celular.
+
+## Agregar un combo
+
+1. Entra a github.com con tu cuenta y abre `sorbeto-lato-demo`.
+2. Donde dice `main`, cambia a la rama **`pruebas`**.
+3. Abre la carpeta `datos` y luego `promos.js`.
+4. Toca el **lápiz** (Edit this file).
+5. Busca el último combo, "Pop Loco". Termina con esta línea:
+
+   ```
+       },
+   ```
+
+6. Justo debajo, antes de `],`, pega esto:
+
+   ```js
+       {
+         nombre: "Papi Loca",
+         productos: [
+           { cantidad: 1, seccion: "papiCarne", opcion: "grande" },
+           { cantidad: 2, seccion: "gaseosa", opcion: "personal" },
+         ],
+         precio: 4.00,
+         color: "#6a2c8f",
+         activo: true,
+       },
+   ```
+
+7. Cambia el nombre, los productos, el precio y el color.
+8. Toca **Commit changes** y confirma.
+
+El afiche, el precio normal tachado, la elección de sabores y el mensaje de
+WhatsApp salen solos.
+
+## Qué escribir en cada producto
+
+| Producto | seccion | opcion |
+|---|---|---|
+| Hamburguesas | `hamburguesas` | `sencilla`, `con-huevo`, `doble`, `completa` |
+| Alitas con papas | `alitas` | `4`, `6`, `8`, `10`, `15`, `20`, `30` |
+| Papi carne | `papiCarne` | `pequena`, `grande` |
+| Papas bacon | `papasBacon` | `pequena`, `grande` |
+| Pop corn chicken | `popCorn` | `pequena`, `grande` |
+| Gaseosa | `gaseosa` | `personal` |
+| Sorbete sencillo | `sorbetesSencillos` | `7oz`, `12oz`, `16oz` |
+| Sorbete especial | `sorbetesEspeciales` | `7oz`, `12oz`, `16oz` |
+
+Van entre comillas y con mayúsculas y minúsculas iguales a la tabla.
+
+## Colores que quedan bien
+
+`#6a2c8f` morado · `#d92d1c` rojo · `#ffb91f` amarillo · `#86dcc4` menta ·
+`#2360c6` azul · `#f07a24` naranja · `#ff9fbd` rosado
+
+El color de las letras se elige solo para que se lean.
+
+## Otros cambios
+
+- **Quitar un combo por un tiempo:** cambia `activo: true` por `activo: false`.
+- **Cambiar su precio:** cambia el número de `precio`, con punto: `4.25`.
+- **Enseñar la demo un día que no es martes:** arriba del archivo, cambia
+  `probarHoy: false` por `probarHoy: true`. Al terminar, vuelve a `false`.
+
+## Si algo sale mal
+
+- **El combo no aparece:** revisa que `seccion` y `opcion` estén como en la tabla,
+  que el nombre no esté repetido y que diga `activo: true`.
+- **Desaparece todo Martes Loco:** casi siempre falta una coma, una comilla o una
+  llave. El resto de la página sigue funcionando. En GitHub, abre `promos.js`, toca **History** y
+  compara con la versión anterior.
+
+## Ver el cambio
+
+- **En la computadora:** en la rama `pruebas`, botón verde **Code** → **Download ZIP**,
+  descomprime y abre `index.html`.
+- **En el celular:** el archivo único que recibiste no se actualiza solo. Hay que
+  generarlo otra vez, o publicar la página.
