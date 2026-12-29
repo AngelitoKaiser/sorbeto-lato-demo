@@ -124,7 +124,7 @@
 
     deshacer.hidden = !quitado;
     if (quitado) deshacer.querySelector("span").textContent = `Quitaste ${PEDIDO.completo(quitado.p)}`;
-    if (carrito.classList.contains("empacando")) pintarEnvio();
+    if (carrito.classList.contains("empacando")) { hacerTicket(); pintarEnvio(); $(".guardado").hidden = true; }
     if (carrito.open) pintarLista(); // cerrado no: dibujar las fotos trabaría el vuelo
     carrito.classList.toggle("vacio", !hay);
     document.querySelectorAll("[data-modo]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.modo === PEDIDO.modo));
@@ -142,7 +142,7 @@
   carrito.addEventListener("close", () => { quitado = null; pintar(); });
 
   /* ---------- Empaque ---------- */
-  const mesa = $(".mesa"), funda = $(".funda"), dentro = $(".dentro"), enviar = $(".enviar");
+  const mesa = $(".mesa"), funda = $(".funda"), dentro = $(".dentro"), enviar = $(".enviar"), guardar = $(".guardar"), imagen = $(".ticket-imagen");
   let vez = 0;
   // Funda de papel: se carga la primera vez que se abre el pedido
   let fundaLista = null;
@@ -163,10 +163,32 @@
   // El mensaje cambia con la forma de pago; sin elegirla no se envía
   const faltaPago = () => PEDIDO.formas.length > 0 && !PEDIDO.pago;
   function pintarEnvio() {
-    $(".boleta").textContent = PEDIDO.mensaje();
-    enviar.href = PEDIDO.enlace();
-    enviar.setAttribute("aria-disabled", faltaPago());
-    enviar.textContent = faltaPago() ? "Elige cómo vas a pagar" : "Enviar por WhatsApp";
+    const listo = !!archivo && !faltaPago();
+    for (const b of [enviar, guardar]) b.setAttribute("aria-disabled", !listo);
+    enviar.textContent = faltaPago() ? "Elige cómo vas a pagar" : "Enviar ticket por WhatsApp";
+    guardar.textContent = PEDIDO.chat() ? "Guardar ticket y abrir el chat" : "Guardar ticket";
+    // Si el celular no sabe compartir imágenes, queda solo guardarla
+    enviar.hidden = !faltaPago() && !!archivo && !comparte;
+    guardar.hidden = faltaPago();
+    guardar.classList.toggle("segundo", !enviar.hidden);
+    $(".como-enviar").hidden = faltaPago();
+    $(".como-enviar").textContent = enviar.hidden ? "Guarda la imagen y adjúntala en el chat del local." : `Elige WhatsApp y luego el chat del local.${PEDIDO.chat() ? " Si no te sale el chat, usa el botón de abajo y adjunta la imagen." : ""}`;
+  }
+  // El ticket se dibuja antes de tocar el botón: compartir tiene que ser inmediato
+  let archivo = null, comparte = false, dibujo = 0, direccion = "", pintado = "";
+  async function hacerTicket() {
+    const t = PEDIDO.ticket(), este = t.numero;
+    if (este === pintado) return;
+    pintado = este;
+    archivo = null;
+    const mio = ++dibujo, f = await TICKET.archivo(t);
+    if (mio !== dibujo) return;
+    archivo = f;
+    try { comparte = !!navigator.canShare?.({ files: [f] }); } catch { comparte = false; }
+    URL.revokeObjectURL(direccion);
+    imagen.src = direccion = URL.createObjectURL(f);
+    imagen.alt = `Ticket ${t.numero}. ${PEDIDO.resumen()}`;
+    pintarEnvio();
   }
   function sacudir(que) {
     $(que).animate([{ transform: "none" }, { transform: "translateX(-6px)" }, { transform: "translateX(6px)" }, { transform: "none" }], { duration: sinMovimiento.matches ? 0 : 220 });
@@ -180,8 +202,9 @@
     verEmpaque(true);
     const esta = vez, seguir = () => esta === vez;
     $(".ventana-pedido .ventana-cuerpo").scrollTop = 0;
+    hacerTicket();
     pintarEnvio();
-    $(".sin-numero").hidden = !!LOCAL.whatsapp;
+    $(".guardado").hidden = true;
     $(".otro-pedido").hidden = true;
     if (!sinMovimiento.matches) {
       // Uno por unidad, hasta 9: más no se alcanzan a ver
@@ -211,17 +234,39 @@
   }
   $(".empacar").onclick = empacar;
   $(".volver").onclick = () => verEmpaque(false);
-  enviar.onclick = (e) => {
+  function sePuede() {
     if (PEDIDO.fueraDeDia()) { // se acabó el martes con el pedido ya empacado
-      e.preventDefault();
       verEmpaque(false);
-      return pintar();
+      pintar();
+      return false;
     }
     if (faltaPago()) {
-      e.preventDefault();
       $(".pago").scrollIntoView({ block: "nearest" });
-      return sacudir(".formas");
+      sacudir(".formas");
+      return false;
     }
+    return !!archivo;
+  }
+  enviar.onclick = async () => {
+    if (!sePuede()) return;
+    try {
+      await navigator.share({ files: [archivo] });
+      $(".otro-pedido").hidden = false;
+    } catch (e) {
+      if (e.name === "AbortError") return; // cerró el menú de compartir
+      comparte = false;
+      pintarEnvio();
+    }
+  };
+  guardar.onclick = () => {
+    if (!sePuede()) return;
+    const a = crear("a"), chat = PEDIDO.chat();
+    a.href = direccion;
+    a.download = archivo.name;
+    a.click();
+    if (chat) window.open(chat, "_blank", "noopener");
+    $(".guardado").hidden = false;
+    $(".guardado").textContent = "Ticket guardado. Adjúntalo en el chat del local. Si no lo encuentras, mantén presionada la imagen de abajo para guardarla.";
     $(".otro-pedido").hidden = false;
   };
   $(".otro-pedido").onclick = () => { PEDIDO.vaciar(); verEmpaque(false); };

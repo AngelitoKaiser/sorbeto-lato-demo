@@ -82,6 +82,17 @@ En `datos/local.js`, busca `pago:`:
 
 Para quitar una forma de pago, cambia su `activo: true` por `activo: false`.
 
+## Verificar un pedido
+
+El cliente envía su ticket como imagen. El código cuadrado lleva adentro el pedido original.
+
+1. Abre `panel.html` y sube la imagen que llegó por WhatsApp.
+2. Mira **en la app del banco** cuánto llegó y escríbelo.
+3. Verde: coincide. Rojo: falta dinero o el ticket ya se usó.
+4. Prepara lo que dice "Pedido original", no lo que dice la imagen.
+
+El panel es una muestra: no tiene clave y guarda los pedidos aceptados solo en ese equipo.
+
 ## Si algo sale mal
 
 - **El combo no aparece:** revisa que `seccion` y `opcion` estén como en la tabla,

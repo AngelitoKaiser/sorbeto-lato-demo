@@ -58,7 +58,7 @@
   const ejemplo = (texto) => (datosDeEjemplo ? [crear("p", "pago-ejemplo", texto)] : []);
   // Mientras no se sepa el recargo para llevar, el monto puede cambiar
   function porConfirmar() {
-    const p = crear("p", "nota", "Para llevar tiene un valor adicional por confirmar. Envía primero el pedido y espera el monto final antes de pagar.");
+    const p = crear("p", "nota", "Para llevar tiene un valor adicional por confirmar. Envía primero el ticket y espera el monto final antes de pagar.");
     montos.push(() => (p.hidden = !(PEDIDO.modo === "llevar" && LOCAL.paraLlevar.recargo === null)));
     return p;
   }
@@ -73,7 +73,7 @@
       dato("Titular", banco.titular, banco.titular),
       dato("Cédula o RUC", banco.cedula, banco.cedula),
       botonCopiar("copiar-todo", "", () => `${banco.banco}\n${banco.tipo}: ${banco.cuenta}\nTitular: ${banco.titular}\nCédula o RUC: ${banco.cedula}\nMonto: ${dinero(PEDIDO.total())}`, "Copiar todos los datos"),
-      crear("p", "nota", "Transfiere desde la app de tu banco. Luego envía el pedido y adjunta el comprobante en el chat."),
+      crear("p", "nota", "Transfiere desde la app de tu banco. Luego envía el ticket y adjunta el comprobante en el mismo chat."),
     ],
     deuna: () => {
       const enlace = /^https:\/\//.test(deuna.enlace) ? deuna.enlace : "";
@@ -91,7 +91,7 @@
         dato("Monto", () => dinero(PEDIDO.total()), monto),
         porConfirmar(),
         abrir, qr,
-        crear("p", "nota", `${enlace ? "Toca el QR desde este celular o escanéalo desde otro" : "Escanéalo desde otro celular"}. Luego envía el pedido y adjunta el comprobante en el chat.`),
+        crear("p", "nota", `${enlace ? "Toca el QR desde este celular o escanéalo desde otro" : "Escanéalo desde otro celular"}. Luego envía el ticket y adjunta el comprobante en el mismo chat.`),
       ];
     },
   };

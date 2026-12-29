@@ -74,10 +74,12 @@ html:has(.hoja[open]) { overflow: hidden; }
 .cerrada .funda-abierta, .cerrada .funda-frente { opacity: 0; transition: opacity .1s .1s; }
 .cerrada .dentro { visibility: hidden; }
 
-.boleta { white-space: pre-line; font-size: 16px; line-height: 1.45; padding: 16px; border-radius: 12px; background: #fff; overflow-wrap: anywhere; }
+.ticket-imagen { display: block; width: 100%; min-height: 200px; border-radius: 12px; background: #cf2a1e; }
 .empaque-fin { display: grid; gap: 10px; opacity: 0; transform: translateY(24px); visibility: hidden; }
 .empacado .empaque-fin { opacity: 1; transform: none; visibility: visible; transition: opacity .3s, transform .3s cubic-bezier(.2,.8,.3,1); }
-.enviar { background: #126b38; color: #fff; }
+.enviar, .guardar { background: #126b38; color: #fff; }
+.guardar.segundo { background: #f3dcae; color: #35130d; }
+.hoja .como-enviar { text-align: center; }
 .texto-boton { min-height: 44px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<meta name="theme-color" content="#35130d">
+<title>Panel — Sorbeto Lato'</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="estilos/panel.css">
+</head>
+<body>
+<header class="cabeza">
+  <h1>Sorbeto Lato' <span>Panel</span></h1>
+  <p>Muestra: lo que aceptes se guarda solo en este equipo</p>
+</header>
+<main>
+<section class="verificar" aria-labelledby="ver-titulo">
+  <h2 id="ver-titulo">Verificar pedido</h2>
+  <label class="subir">
+    <input type="file" accept="image/*">
+    <b>Subir el ticket</b>
+    <span>La imagen que llegó por WhatsApp. En la computadora también puedes pegarla o arrastrarla aquí.</span>
+  </label>
+  <p class="problema" role="alert" hidden></p>
+  <div class="revision" hidden>
+    <div class="veredicto" role="status"><b></b><span></span></div>
+    <label class="llego">¿Cuánto llegó a la cuenta?
+      <span class="monto"><i>$</i><input type="text" inputmode="decimal" autocomplete="off" placeholder="0.00"></span>
+      <small>Míralo en la app del banco, no en el comprobante</small>
+    </label>
+    <ul class="alertas"></ul>
+    <div class="lado">
+      <article class="original">
+        <h3>Pedido original <span></span></h3>
+        <p class="cuando"></p>
+        <ul class="cosas"></ul>
+        <dl></dl>
+      </article>
+      <figure><figcaption>Imagen que llegó</figcaption><img alt="Ticket que llegó"></figure>
+    </div>
+    <p class="regla">Prepara lo que dice “Pedido original”. Si la imagen dice otra cosa, la cambiaron.</p>
+    <button type="button" class="aceptar">Aceptar pedido</button>
+  </div>
+</section>
+<section class="aceptados" aria-labelledby="ace-titulo">
+  <h2 id="ace-titulo">Pedidos aceptados</h2>
+  <p class="ninguno">Aquí quedan los que aceptes. Si un ticket llega dos veces, el panel te avisa.</p>
+  <ul></ul>
+</section>
+</main>
+<script src="datos/menu.js"></script>
+<script src="datos/promos.js"></script>
+<script src="datos/local.js"></script>
+<script src="codigo/combos.js"></script>
+<script src="codigo/pedido.js"></script>
+<script src="codigo/codigo-pedido.js"></script>
+<script src="codigo/externo/jsQR.js"></script>
+<script src="codigo/panel.js"></script>
+</body>
+</html>

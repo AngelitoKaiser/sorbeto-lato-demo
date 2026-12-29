@@ -32,3 +32,9 @@ Un sorbete con foto propia lleva `foto` e `ingredientes` en `datos/menu.js`
 Las fotos sin recortar están en `originales/`; la página no las usa.
 
 El queso y la tapa del pan se sacaron de la foto de la hamburguesa sencilla.
+
+## Ticket y panel
+
+- `codigo/ticket.js` dibuja el ticket y `codigo/codigo-pedido.js` escribe y lee el QR con el pedido.
+- `panel.html` verifica un ticket: recalcula con los precios de `datos/menu.js` y compara con lo que llegó.
+- `codigo/externo/`: qrcode-generator 1.4.4 (MIT) para crear el QR y jsQR 1.4.0 (Apache-2.0) para leerlo; jsQR solo se carga en el panel.

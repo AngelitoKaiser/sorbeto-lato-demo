@@ -5,7 +5,7 @@
 const PEDIDO = (() => {
   const dinero = (n) => "$" + n.toFixed(2);
   const LLAVE = "sorbeto-pedido";
-  let productos = [], modo = null, pago = null; // modo: "local" o "llevar"; pago: "efectivo", "transferencia" o "deuna"
+  let productos = [], modo = null, pago = null, sellado = null; // modo: "local" o "llevar"; pago: "efectivo", "transferencia" o "deuna"
   const FORMAS = { efectivo: "efectivo", transferencia: "transferencia", deuna: "DeUna" };
   const formas = Object.keys(FORMAS).filter((f) => LOCAL.pago[f]?.activo);
   const oyentes = [];
@@ -27,11 +27,14 @@ const PEDIDO = (() => {
 
   try {
     const g = JSON.parse(localStorage.getItem(LLAVE));
-    if (g) { productos = g.productos.filter(valido); modo = g.modo; pago = formas.includes(g.pago) ? g.pago : null; }
+    if (g) { productos = g.productos.filter(valido); modo = g.modo; pago = formas.includes(g.pago) ? g.pago : null; sellado = g.sellado || null; }
   } catch { /* sin memoria guardada se empieza de cero */ }
 
+  function memoria() {
+    try { localStorage.setItem(LLAVE, JSON.stringify({ productos, modo, pago, sellado })); } catch { /* modo privado */ }
+  }
   function cambio() {
-    try { localStorage.setItem(LLAVE, JSON.stringify({ productos, modo, pago })); } catch { /* modo privado */ }
+    memoria();
     oyentes.forEach((f) => f());
   }
 
@@ -68,15 +71,23 @@ const PEDIDO = (() => {
     return modo === "llevar" && r ? r * (por === "producto" ? unidades() : 1) : 0;
   }
   const total = () => subtotal() + recargo();
-  // "10 alitas con papas: 3 BBQ, 3 honey mustard, 3 maracuyá, 1 picante. $8.00"
-  const renglon = (p) => p.elegidos ? [`${p.cantidad > 1 ? p.cantidad + " x " : ""}${nombre(p)} (Martes Loco). ${dinero(precio(p) * p.cantidad)}`, ...contenido(p)].join("\n   - ") : `${p.cantidad > 1 ? p.cantidad + " x " : ""}${nombre(p)}${detalle(p) ? ": " + detalle(p) : ""}. ${dinero(precio(p) * p.cantidad)}`;
-  function mensaje() {
-    const lineas = [`Hola, ${LOCAL.nombre}. Quiero hacer este pedido:`, "", ...productos.map((p) => "• " + renglon(p)), ""];
-    if (modo === "llevar") lineas.push(LOCAL.paraLlevar.recargo === null ? "Para llevar (recargo por confirmar)" : `Para llevar${recargo() ? ": +" + dinero(recargo()) : ""}`);
-    else lineas.push("Para comer en el local");
-    lineas.push(`Total: ${dinero(total())}`);
-    if (pago) lineas.push(`Pago: ${FORMAS[pago]}${pago === "efectivo" ? "" : ". Les envío el comprobante por aquí."}`);
-    return lineas.join("\n");
+  // En palabras, para quien usa lector de pantalla: el ticket es una imagen
+  function resumen() {
+    const lineas = productos.map((p) => `${p.cantidad} ${nombre(p)}${detalle(p) ? ": " + contenidoPlano(p) : ""}, ${dinero(precio(p) * p.cantidad)}`);
+    return [...lineas, modo === "llevar" ? "Para llevar" : "Para comer en el local", `Total: ${dinero(total())}`, pago ? `Pago: ${FORMAS[pago]}` : ""].filter(Boolean).join(". ");
+  }
+  const contenidoPlano = (p) => detalle(p).split("\n").join(", ");
+
+  /* Número del ticket: sin repetir letras que se confunden. Si cambia el
+     pedido, cambia el número: un número es siempre el mismo pedido. */
+  function ticket() {
+    const de = JSON.stringify([productos, modo, pago, total()]);
+    if (!sellado || sellado.de !== de || Date.now() - sellado.fecha > 3 * 3600e3) {
+      const LETRAS = "ABCDEFGHJKMNPQRTUVWXYZ2346789", azar = crypto.getRandomValues(new Uint32Array(5));
+      sellado = { de, fecha: Date.now(), numero: [...azar].map((n) => LETRAS[n % LETRAS.length]).join("") };
+      memoria();
+    }
+    return { numero: sellado.numero, fecha: sellado.fecha, productos, modo, pago, total: total(), recargo: recargo() };
   }
 
   // Los combos solo se piden los martes, aunque se hayan agregado ese día
@@ -84,7 +95,7 @@ const PEDIDO = (() => {
 
   return {
     fueraDeDia, refrescar: () => oyentes.forEach((f) => f()),
-    dinero, nombre, detalle, completo, precio, unidades, total, recargo, mensaje, huella,
+    dinero, nombre, detalle, completo, precio, unidades, total, recargo, resumen, ticket, valido, huella,
     get productos() { return productos; },
     get modo() { return modo; },
     set modo(m) { modo = m; cambio(); },
@@ -92,7 +103,8 @@ const PEDIDO = (() => {
     get pago() { return pago; },
     set pago(f) { pago = f; cambio(); },
     alCambiar(f) { oyentes.push(f); },
-    enlace: () => `https://wa.me/${LOCAL.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(mensaje())}`,
+    // Chat del local, sin texto: lo que se envía es el ticket
+    chat: () => (LOCAL.whatsapp ? `https://wa.me/${LOCAL.whatsapp.replace(/\D/g, "")}` : ""),
     agregar(nuevo) {
       const p = { cantidad: 1, ...nuevo }, igual = productos.find((x) => huella(x) === huella(p));
       if (!valido(p)) return false;
@@ -102,7 +114,7 @@ const PEDIDO = (() => {
     },
     poner(p, cantidad) { p.cantidad = cantidad; if (cantidad < 1) productos = productos.filter((x) => x !== p); cambio(); },
     devolver(p, lugar) { p.cantidad = 1; productos.splice(lugar, 0, p); cambio(); },
-    vaciar() { productos = []; modo = pago = null; cambio(); },
+    vaciar() { productos = []; modo = pago = sellado = null; cambio(); },
   };
 })();
 

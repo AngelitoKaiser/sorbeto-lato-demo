@@ -158,9 +158,11 @@
           <div class="formas" role="group" aria-labelledby="pago-titulo"></div>
           <div class="pago-datos"></div>
         </section>
-        <p class="boleta"></p>
-        <a class="boton-grande enviar" target="_blank" rel="noopener">Enviar por WhatsApp</a>
-        <p class="nota sin-numero">Demo: aún no hay número guardado. WhatsApp te preguntará a quién enviarlo.</p>
+        <button type="button" class="boton-grande enviar"></button>
+        <p class="nota como-enviar"></p>
+        <button type="button" class="boton-grande guardar"></button>
+        <p class="nota guardado" role="status" hidden></p>
+        <img class="ticket-imagen" alt="">
         <button type="button" class="texto-boton volver">Cambiar algo del pedido</button>
         <button type="button" class="texto-boton otro-pedido" hidden>Empezar otro pedido</button>
       </div>
@@ -197,6 +199,9 @@
 <script src="codigo/hamburguesa.js"></script>
 <script src="codigo/arma-alitas.js"></script>
 <script src="codigo/arma-sorbete.js"></script>
+<script src="codigo/codigo-pedido.js"></script>
+<script src="codigo/externo/qrcode.js"></script>
+<script src="codigo/ticket.js"></script>
 <script src="codigo/pago.js"></script>
 <script src="codigo/ventanas.js"></script>
 <script src="codigo/menu.js"></script>
