@@ -5,7 +5,9 @@
 const PEDIDO = (() => {
   const dinero = (n) => "$" + n.toFixed(2);
   const LLAVE = "sorbeto-pedido";
-  let productos = [], modo = null; // modo: "local" o "llevar"
+  let productos = [], modo = null, pago = null; // modo: "local" o "llevar"; pago: "efectivo", "transferencia" o "deuna"
+  const FORMAS = { efectivo: "efectivo", transferencia: "transferencia", deuna: "DeUna" };
+  const formas = Object.keys(FORMAS).filter((f) => LOCAL.pago[f]?.activo);
   const oyentes = [];
 
   const opcionDe = (p) => (p.seccion === "combo" ? COMBOS.buscar(p.opcion) : MENU[p.seccion]?.opciones.find((o) => o.id === p.opcion));
@@ -25,11 +27,11 @@ const PEDIDO = (() => {
 
   try {
     const g = JSON.parse(localStorage.getItem(LLAVE));
-    if (g) { productos = g.productos.filter(valido); modo = g.modo; }
+    if (g) { productos = g.productos.filter(valido); modo = g.modo; pago = formas.includes(g.pago) ? g.pago : null; }
   } catch { /* sin memoria guardada se empieza de cero */ }
 
   function cambio() {
-    try { localStorage.setItem(LLAVE, JSON.stringify({ productos, modo })); } catch { /* modo privado */ }
+    try { localStorage.setItem(LLAVE, JSON.stringify({ productos, modo, pago })); } catch { /* modo privado */ }
     oyentes.forEach((f) => f());
   }
 
@@ -73,6 +75,7 @@ const PEDIDO = (() => {
     if (modo === "llevar") lineas.push(LOCAL.paraLlevar.recargo === null ? "Para llevar (recargo por confirmar)" : `Para llevar${recargo() ? ": +" + dinero(recargo()) : ""}`);
     else lineas.push("Para comer en el local");
     lineas.push(`Total: ${dinero(total())}`);
+    if (pago) lineas.push(`Pago: ${FORMAS[pago]}${pago === "efectivo" ? "" : ". Les envío el comprobante por aquí."}`);
     return lineas.join("\n");
   }
 
@@ -85,6 +88,9 @@ const PEDIDO = (() => {
     get productos() { return productos; },
     get modo() { return modo; },
     set modo(m) { modo = m; cambio(); },
+    formas,
+    get pago() { return pago; },
+    set pago(f) { pago = f; cambio(); },
     alCambiar(f) { oyentes.push(f); },
     enlace: () => `https://wa.me/${LOCAL.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(mensaje())}`,
     agregar(nuevo) {
@@ -96,7 +102,7 @@ const PEDIDO = (() => {
     },
     poner(p, cantidad) { p.cantidad = cantidad; if (cantidad < 1) productos = productos.filter((x) => x !== p); cambio(); },
     devolver(p, lugar) { p.cantidad = 1; productos.splice(lugar, 0, p); cambio(); },
-    vaciar() { productos = []; modo = null; cambio(); },
+    vaciar() { productos = []; modo = pago = null; cambio(); },
   };
 })();
 

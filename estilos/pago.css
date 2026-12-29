@@ -1,0 +1,19 @@
+.pago { position: relative; } /* lo escondido se queda dentro y no corre la ventana */
+.pago h3 { font-size: 19px; line-height: 1.25; margin-bottom: 8px; }
+.formas { display: flex; gap: 6px; }
+.formas button { flex: 1 1 auto; min-height: 50px; padding: 0 8px; border-radius: 12px; background: #f3dcae; font-size: 16px; font-weight: 700; }
+.formas [aria-pressed=true] { background: #cf2a1e; color: #fff; }
+.pago-datos { display: grid; }
+.pago-datos > :first-child { margin-top: 12px; }
+.pago-datos .nota { padding: 10px 0 4px; }
+.pago-ejemplo { padding: 10px 14px; border-radius: 12px; background: #35130d; color: #fff3d6; font-size: 15px; line-height: 1.35; font-weight: 700; }
+.dato { min-height: 60px; padding: 8px 0; display: flex; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px solid rgb(53 19 13 / .16); }
+.dato > div { min-width: 0; }
+.dato span { display: block; font-size: 14px; line-height: 1.2; color: #6d3d2c; }
+.dato b { display: block; font-size: 18px; line-height: 1.25; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; user-select: all; -webkit-user-select: all; }
+.copiar { flex: none; width: 92px; min-height: 44px; padding: 0; border-radius: 12px; background: #f3dcae; font-size: 15px; font-weight: 700; }
+.copiar-todo, .abrir-deuna { min-height: 50px; margin-top: 12px; border-radius: 14px; background: #35130d; color: #fff3d6; display: grid; place-items: center; font-size: 17px; font-weight: 700; text-decoration: none; }
+.copiar.listo, .copiar-todo.listo { background: #126b38; color: #fff; }
+.qr { position: relative; justify-self: center; width: min(230px, 70%); margin-top: 12px; border-radius: 14px; overflow: hidden; }
+.qr img { display: block; width: 100%; image-rendering: pixelated; }
+.qr span { position: absolute; left: 50%; top: 50%; translate: -50% -50%; rotate: -14deg; padding: 4px 14px; border-radius: 8px; background: #cf2a1e; color: #fff; font: 400 26px/1.2 Anton, Impact, sans-serif; }

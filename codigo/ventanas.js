@@ -124,6 +124,7 @@
 
     deshacer.hidden = !quitado;
     if (quitado) deshacer.querySelector("span").textContent = `Quitaste ${PEDIDO.completo(quitado.p)}`;
+    if (carrito.classList.contains("empacando")) pintarEnvio();
     if (carrito.open) pintarLista(); // cerrado no: dibujar las fotos trabaría el vuelo
     carrito.classList.toggle("vacio", !hay);
     document.querySelectorAll("[data-modo]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.modo === PEDIDO.modo));
@@ -159,17 +160,27 @@
     funda.classList.remove("cerrada");
     $("#pedido-titulo").textContent = si ? "Empacando tu pedido" : "Tu pedido";
   }
+  // El mensaje cambia con la forma de pago; sin elegirla no se envía
+  const faltaPago = () => PEDIDO.formas.length > 0 && !PEDIDO.pago;
+  function pintarEnvio() {
+    $(".boleta").textContent = PEDIDO.mensaje();
+    enviar.href = PEDIDO.enlace();
+    enviar.setAttribute("aria-disabled", faltaPago());
+    enviar.textContent = faltaPago() ? "Elige cómo vas a pagar" : "Enviar por WhatsApp";
+  }
+  function sacudir(que) {
+    $(que).animate([{ transform: "none" }, { transform: "translateX(-6px)" }, { transform: "translateX(6px)" }, { transform: "none" }], { duration: sinMovimiento.matches ? 0 : 220 });
+  }
   async function empacar() {
     const falta = PEDIDO.fueraDeDia() ? ".solo-martes" : !PEDIDO.modo && ".modos";
     if (falta) {
       pintar();
-      return void $(falta).animate([{ transform: "none" }, { transform: "translateX(-6px)" }, { transform: "translateX(6px)" }, { transform: "none" }], { duration: sinMovimiento.matches ? 0 : 220 });
+      return sacudir(falta);
     }
     verEmpaque(true);
     const esta = vez, seguir = () => esta === vez;
     $(".ventana-pedido .ventana-cuerpo").scrollTop = 0;
-    $(".boleta").textContent = PEDIDO.mensaje();
-    enviar.href = PEDIDO.enlace();
+    pintarEnvio();
     $(".sin-numero").hidden = !!LOCAL.whatsapp;
     $(".otro-pedido").hidden = true;
     if (!sinMovimiento.matches) {
@@ -205,6 +216,11 @@
       e.preventDefault();
       verEmpaque(false);
       return pintar();
+    }
+    if (faltaPago()) {
+      e.preventDefault();
+      $(".pago").scrollIntoView({ block: "nearest" });
+      return sacudir(".formas");
     }
     $(".otro-pedido").hidden = false;
   };

@@ -68,6 +68,20 @@ El color de las letras se elige solo para que se lean.
 - **Cambiar los precios de la porción de papas** (hoy son de ejemplo): en
   `datos/menu.js`, busca `papas:`, cambia los precios y pon `preciosDeEjemplo: false`.
 
+## Poner los datos de pago reales
+
+En `datos/local.js`, busca `pago:`:
+
+1. Cambia `banco`, `tipo`, `cuenta`, `titular` y `cedula`.
+2. En `deuna`, pega el enlace del local dentro de `enlace: ""`. Debe empezar con `https://`.
+3. Sube la foto de su QR a la carpeta `fotos` con el nombre `qr-deuna.webp`. Si es
+   `.png` o `.jpg`, súbela con ese final y escribe ese nombre en `qr:`.
+4. **Al final**, cuando todo sea real, cambia `datosDeEjemplo: true` por `false`:
+   se quitan los avisos de "ejemplo".
+5. Haz una transferencia de $0.01 para comprobar que llega a la cuenta correcta.
+
+Para quitar una forma de pago, cambia su `activo: true` por `activo: false`.
+
 ## Si algo sale mal
 
 - **El combo no aparece:** revisa que `seccion` y `opcion` estén como en la tabla,

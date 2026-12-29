@@ -6,6 +6,7 @@ El trabajo va en la rama `pruebas`; no se publica desde `main`.
 | Quiero cambiar… | Archivo |
 |---|---|
 | Precios, productos, sabores y sus colores | `datos/menu.js` |
+| WhatsApp, recargo para llevar y formas de pago | `datos/local.js` |
 | Pestañas del menú: qué trae cada una, tarjeta grande y colores | `datos/vitrina.js` |
 | Cuartos de la portada y sus colores | `datos/portada.js` |
 | Capas de cada hamburguesa | `datos/menu.js` (`capas`) |
@@ -13,7 +14,6 @@ El trabajo va en la rama `pruebas`; no se publica desde `main`.
 | Gaseosas (nombre, foto, activo) | `datos/menu.js` (`gaseosa`) |
 | Combos de Martes Loco | `datos/promos.js` |
 | Duración de las animaciones | `datos/tiempos.js` |
-| WhatsApp y recargo para llevar | `datos/local.js` |
 | Una foto | `fotos/`, con el mismo nombre y fondo transparente |
 
 Paso a paso para agregar un combo: [GUIA.md](GUIA.md).
