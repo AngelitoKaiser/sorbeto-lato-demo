@@ -78,11 +78,6 @@ function ajustarNombre(lineas, partes, alto, hueco, W) {
         bebida = foto("sorbete.webp", document.createElement("div"));
         cargas.push(cargas.at(-1).then(() => pintarBebida(lienzo, bebida, c.sorbete)));
         canita = foto("canita.webp", crear("ventana", vaso));
-      } else if (c.alitas) {
-        const lienzo = crear("", cae, "canvas"), aparte = document.createElement("div");
-        const desde = cargas.length;
-        const fotos = c.alitas.map((a) => foto(a.foto, aparte));
-        cargas.push(Promise.all(cargas.slice(desde)).then(() => pintarAlitas(lienzo, fotos, c)));
       } else foto(c.foto, cae);
       return { ...c, caja, sombra, cae, canita, lienzo, bebida };
     });

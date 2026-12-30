@@ -120,9 +120,9 @@
   let paraCombo = null;
   function terminar(si) {
     completo = si;
-    const alcanzan = paraCombo || STOCK.quedan("alitas") >= total;
+    const alitas = { seccion: "alitas", opcion: opcion.id }, alcanzan = paraCombo || STOCK.hay(alitas);
     botonAgregar.setAttribute("aria-disabled", !si || !alcanzan);
-    botonAgregar.textContent = !alcanzan ? (STOCK.quedan("alitas") > 0 ? `Solo quedan ${STOCK.quedan("alitas")} alitas` : "Se acabaron las alitas") : si && paraCombo ? "Listo, volver a mi combo" : si ? `Agregar ${total} alitas · ${dinero(opcion.precio)}` : "Baña todas para agregar";
+    botonAgregar.textContent = !alcanzan ? STOCK.motivo(alitas) : si && paraCombo ? "Listo, volver a mi combo" : si ? `Agregar ${total} alitas · ${dinero(opcion.precio)}` : "Baña todas para agregar";
   }
 
   let precio = 0, cuadroPrecio = 0, metaPrecio = null;

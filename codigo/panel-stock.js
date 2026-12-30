@@ -29,7 +29,12 @@
     si.onclick = () => STOCK.marcar(c.clave, true);
     no.onclick = () => STOCK.marcar(c.clave, false);
     marca.append(si, no);
-    li.append(que, marca);
+    li.append(que);
+    if (c.ingrediente) {
+      const quien = STOCK.loLlevan(c.clave.split("/")[1]).join(", ");
+      li.append(crear("p", "llevan", quien));
+    }
+    li.append(marca);
     let campo, menos;
     if (!c.soloMarca) {
       const cuenta = crear("div", "cuenta"), paso = c.paso || 1, mas = crear("button", "", "+");
@@ -50,7 +55,7 @@
         else if (/^\d{1,4}$/.test(t)) STOCK.contar(c.clave, +t);
         pintar(true);
       };
-      campo.onkeydown = (e) => e.key === "Enter" && campo.blur();
+      campo.onkeydown = (e) => { if (e.key === "Enter") campo.blur(); }; // con llaves: devolver false bloquearía las teclas
       cuenta.append(menos, campo, mas);
       li.append(cuenta);
     }
@@ -60,7 +65,9 @@
       si.setAttribute("aria-pressed", queda);
       no.setAttribute("aria-pressed", !queda);
       const pocas = queda && quedan !== null && quedan <= c.pocas;
-      nota.textContent = c.soloMarca ? "" : !hay && quedan ? "Marcado a mano" : !queda ? "" : quedan === null ? "Sin contar" : pocas ? "Quedan pocas" : "";
+      const sin = !c.ingrediente ? STOCK.sinQue(c.clave) : [];
+      li.classList.toggle("sin-algo", queda && sin.length > 0);
+      nota.textContent = sin.length ? `No se vende: falta ${sin.join(", ").toLowerCase()}` : c.soloMarca ? "" : !hay && quedan ? "Marcado a mano" : !queda ? "" : quedan === null ? "Sin contar" : pocas ? "Quedan pocas" : "";
       nota.classList.toggle("pocas", pocas);
       if (!campo) return;
       if (forzar || document.activeElement !== campo) campo.value = quedan ?? "";

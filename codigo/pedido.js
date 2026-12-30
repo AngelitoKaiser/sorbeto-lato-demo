@@ -144,18 +144,8 @@ function miniatura(p, turno, lado = 220) {
       if (tipos[1]) c.drawImage(tipos[1], 78, 0, 150, 150);
       c.drawImage(tipos[0], 0, tipos[1] ? 60 : 20, 160, 160);
     } else if (p.seccion === "hamburguesas") {
-      const capas = MENU.hamburguesas.opciones.find((o) => o.id === p.opcion).capas.map((id) => CAPAS[id]);
-      const fotos = await Promise.all(capas.map((k) => fotoSuelta(k.foto)));
-      const alto = capas.reduce((t, k) => t + k.grosor, 0), w = Math.min(N * 0.94, (N * 0.8) / (alto + 0.1));
-      let y = 0, techo = N, lados = 0;
-      capas.forEach((k, i) => {
-        const f = fotos[i], aw = k.ancho * w;
-        if (f) { const h = (aw * f.height * k.aplasta) / f.width; const arriba = N * 0.93 - (y - k.cuelga) * w - h; c.drawImage(f, (N - aw) / 2, arriba, aw, h); techo = Math.min(techo, arriba); lados = Math.max(lados, aw); }
-        y += k.grosor;
-      });
-      // Lo que ocupa de verdad, en píxeles: menu.js recorta con esto
-      const e = lado / N;
-      l.borde = { x: Math.floor(((N - lados) / 2) * e), y: Math.floor(techo * e), w: Math.ceil(lados * e), h: Math.ceil((N * 0.945 - techo) * e) };
+      const f = await fotoSuelta(MENU.hamburguesas.opciones.find((o) => o.id === p.opcion).foto);
+      if (f) centrar(f, Math.min(N * 0.96, (N * 0.96 * f.width) / f.height));
     } else if (p.seccion === "alitas") {
       const [papas, ...alas] = await Promise.all(["papas-sueltas.webp", "alita-2.webp", "alita-1.webp", "alita-3.webp"].map(fotoSuelta));
       const colores = Object.entries(p.aderezos || { [MENU.alitas.aderezos[0].nombre]: 1 }).filter(([, n]) => n).map(([a]) => MENU.alitas.aderezos.find((x) => x.nombre === a).color);

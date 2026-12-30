@@ -25,17 +25,8 @@
   let turno = Promise.resolve();
   function dibujada(p, lado) {
     const f = miniatura(p, turno, lado);
-    turno = f.lista.then(() => { recortar(f); return new Promise((r) => setTimeout(r, 30)); });
+    turno = f.lista.then(() => new Promise((r) => setTimeout(r, 30)));
     return f;
-  }
-  // Quita el aire de los bordes para que la hamburguesa llene la tarjeta
-  function recortar(l) {
-    if (!l.borde) return;
-    const { x, y, w, h } = l.borde, copia = crear("canvas");
-    copia.width = w; copia.height = h;
-    copia.getContext("2d").drawImage(l, -x, -y);
-    l.width = w; l.height = h;
-    l.getContext("2d").drawImage(copia, 0, 0);
   }
   function suelta(nombre) {
     const img = crear("img");
@@ -106,10 +97,10 @@
   function armarOpciones(v, clave) { // hamburguesas y alitas: una tarjeta por opción
     const lista = [], alitas = clave === "alitas";
     MENU[clave].opciones.forEach((o, i) => {
-      const f = forma(v, o.id), foto = alitas ? plato(parseInt(o.id, 10)) : dibujada({ seccion: clave, opcion: o.id }, f ? 640 : 400);
+      const f = forma(v, o.id), foto = alitas ? plato(parseInt(o.id, 10)) : suelta(o.foto);
       const { t, texto } = tarjeta({ nombre: o.nombre, foto, forma: f, color: COLORES_TARJETA[(alitas ? [1, 2, 3, 1, 2, 1, 3][i % 7] : i + 1) % 4] });
       const p = { seccion: clave, opcion: o.id }, cuenta = () => cuantos(clave, o.id);
-      const b = alitas ? boton(texto, `${PEDIDO.nombre(p)}, ${dinero(o.precio)}. Elegir aderezos`, dinero(o.precio), SIGUE, cuenta, () => { if (!STOCK.hay(p)) return avisar(STOCK.quedan("alitas") > 0 ? `Solo quedan ${STOCK.quedan("alitas")} alitas` : "Se acabaron las alitas"); irASeccion("alitas"); elegirAlitas(o.id); })
+      const b = alitas ? boton(texto, `${PEDIDO.nombre(p)}, ${dinero(o.precio)}. Elegir aderezos`, dinero(o.precio), SIGUE, cuenta, () => { if (!STOCK.hay(p)) return avisar(STOCK.motivo(p)); irASeccion("alitas"); elegirAlitas(o.id); })
         : boton(texto, `Agregar ${PEDIDO.nombre(p)}, ${dinero(o.precio)}`, dinero(o.precio), MAS, cuenta, () => sumar(p, foto));
       siHay(p, agotar(t, b, dinero(o.precio)));
       poner(v, o.id, lista)(t);

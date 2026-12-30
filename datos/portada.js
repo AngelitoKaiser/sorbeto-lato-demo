@@ -39,19 +39,7 @@ const PORTADA = [
     boton: "Elegir aderezo",
     colores: { pared: "#f4b41a", piso: "#f9c036", titulo: "#1d5136", texto: "#123523", boton: "#1d5136", textoBoton: "#fff4d2" },
     cosas: [
-      { foto: "papas.webp", ancho: 0.80, x: 0.09, cerca: 1.27, giro: 6 },
-      {
-        // Las 6 alitas: foto, posición (0 a 1), tamaño y giro en grados
-        salsa: "#8a3514", ancho: 0.96, alto: 0.62, x: -0.02, cerca: 1.60, giro: -4,
-        alitas: [
-          { foto: "alita-3.webp", x: 0.47, y: 0.31, ancho: 0.34, giro: 6 },
-          { foto: "alita-2.webp", x: 0.72, y: 0.46, ancho: 0.28, giro: 20 },
-          { foto: "alita-1.webp", x: 0.23, y: 0.44, ancho: 0.33, giro: -4 },
-          { foto: "alita-3.webp", x: 0.80, y: 0.72, ancho: 0.34, giro: -8 },
-          { foto: "alita-2.webp", x: 0.20, y: 0.74, ancho: 0.29, giro: 30 },
-          { foto: "alita-1.webp", x: 0.50, y: 0.73, ancho: 0.35, giro: 14 },
-        ],
-      },
+      { foto: "alitas-plato.webp", ancho: 1.04, x: 0, cerca: 1.55, giro: -3 },
     ],
   },
   {

@@ -5,18 +5,20 @@ const MENU = {
   hamburguesas: {
     nombre: "Hamburguesas",
     uno: "Hamburguesa",
-    /* "capas" va de abajo hacia arriba, con los nombres de datos/capas.js.
+    /* "foto" es la del menú, el pedido y los combos.
+       "capas" es la receta: arma la hamburguesa por capas y baja el stock.
+       Va de abajo hacia arriba, con los nombres de datos/capas.js.
        POR CONFIRMAR con el dueño: están armadas según las fotos de prueba.
        Cuando estén confirmadas, cambia capasConfirmadas a true. */
     capasConfirmadas: false,
     opciones: [
-      { id: "sencilla", nombre: "Sencilla", precio: 1.50,
+      { id: "sencilla", nombre: "Sencilla", precio: 1.50, foto: "hamburguesa-sencilla.webp",
         capas: ["base", "carne", "queso", "tomate", "lechuga", "tapa"] },
-      { id: "con-huevo", nombre: "Sencilla con huevo", precio: 1.75,
+      { id: "con-huevo", nombre: "Sencilla con huevo", precio: 1.75, foto: "hamburguesa-con-huevo.webp",
         capas: ["base", "carne", "queso", "huevo", "tomate", "lechuga", "tapa"] },
-      { id: "doble", nombre: "Doble carne", precio: 2.25,
+      { id: "doble", nombre: "Doble carne", precio: 2.25, foto: "hamburguesa-doble.webp",
         capas: ["base", "carne", "queso", "carne", "queso", "tomate", "lechuga", "tapa"] },
-      { id: "completa", nombre: "Completa", precio: 3.50,
+      { id: "completa", nombre: "Completa", precio: 3.50, foto: "completa.webp",
         capas: ["base", "lechuga", "carne", "queso", "huevo", "tocino", "tomate", "lechuga", "tapa"] },
     ],
   },

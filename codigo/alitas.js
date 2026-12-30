@@ -21,23 +21,6 @@ function banarAlita(foto, color) {
   return l;
 }
 
-function pintarAlitas(lienzo, fotos, { alitas, salsa, ancho, alto }) {
-  const w = (lienzo.width = 1000), h = (lienzo.height = Math.round((1000 * alto) / ancho));
-  const c = lienzo.getContext("2d");
-  alitas.forEach((a, i) => {
-    const img = salsa ? banarAlita(fotos[i], salsa) : fotos[i];
-    const aw = a.ancho * w, ah = (aw * fotos[i].naturalHeight) / fotos[i].naturalWidth;
-    c.save();
-    c.translate(a.x * w, a.y * h);
-    c.rotate((a.giro * Math.PI) / 180);
-    c.shadowColor = "rgb(40 10 0 / .8)";
-    c.shadowBlur = 30;
-    c.shadowOffsetY = 9;
-    c.drawImage(img, -aw / 2, -ah / 2, aw, ah);
-    c.restore();
-  });
-}
-
 // Plato con la cantidad real de alitas, sobre sus papas
 const alitasBanadas = {};
 function platoDeAlitas(n, turno = Promise.resolve()) {

@@ -9,7 +9,8 @@ El trabajo va en la rama `pruebas`; no se publica desde `main`.
 | WhatsApp, recargo para llevar y formas de pago | `datos/local.js` |
 | Pestañas del menú: qué trae cada una, tarjeta grande y colores | `datos/vitrina.js` |
 | Cuartos de la portada y sus colores | `datos/portada.js` |
-| Capas de cada hamburguesa | `datos/menu.js` (`capas`) |
+| Foto y capas de cada hamburguesa | `datos/menu.js` (`foto`, `capas`) |
+| Qué ingrediente gasta cada producto | `datos/recetas.js` |
 | Aderezos (nombre, color, efecto, activo) | `datos/menu.js` (`aderezos`) |
 | Gaseosas (nombre, foto, activo) | `datos/menu.js` (`gaseosa`) |
 | Combos de Martes Loco | `datos/promos.js` |

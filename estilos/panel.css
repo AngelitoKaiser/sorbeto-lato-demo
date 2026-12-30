@@ -106,3 +106,7 @@ figure img { display: block; width: 100%; max-width: 360px; margin: 0 auto; bord
   .partes li { grid-template-columns: 1fr 230px auto; }
   .que { grid-column: auto; }
 }
+.llevan { grid-column: 1 / -1; margin-top: -4px; font-size: 15px; line-height: 1.35; color: #6d3d2c; }
+.sin-algo .que b { text-decoration: line-through; }
+.sin-algo .que span { color: #b8150b; font-weight: 700; text-align: right; }
+@media (min-width: 760px) { .llevan { order: 4; } }

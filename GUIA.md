@@ -109,13 +109,18 @@ El panel es una muestra: no tiene clave y guarda todo solo en ese equipo.
 
 En `panel.html`, toca **Stock**:
 
-1. Escribe cuántas porciones preparaste. Las alitas se cuentan sueltas y los sorbetes, por vaso.
+1. En **Ingredientes**, escribe cuántas porciones preparaste de papas, huevo, tocino…
+   Si uno se acaba, deja de venderse todo lo que lo lleva, también los combos.
+   Las alitas se cuentan sueltas y los sorbetes, por vaso.
 2. Cada pedido que aceptes las baja solas. Al llegar a 0, sale "Se acabó" en la página.
 3. Si algo se termina antes, toca **Se acabó**. Ese botón manda sobre el número.
 4. Si llega más, sube el número o toca **Hay**.
 
 Lo que dejes sin número no se cuenta: siempre aparece, hasta que toques "Se acabó".
 Las ventas que no pasan por el panel hay que bajarlas a mano.
+
+Qué ingrediente lleva cada producto, y cuántas porciones gasta, está en
+`datos/recetas.js`. Las hamburguesas usan sus `capas` de `datos/menu.js`.
 
 Para verlo junto a la página del cliente, abre `demo.html`.
 

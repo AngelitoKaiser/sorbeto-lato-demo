@@ -61,6 +61,20 @@ def fondo_blanco(ruta, nombre, ancho, desde=0.0, hueco=246):
     guardar(limpiar_borde(rgb, dentro), suavizar(dentro), nombre, ancho)
 
 
+def sin_sombra(ruta, nombre, ancho, gris=17, gris_abajo=48, oscuro=95):
+    """Producto con color sobre blanco: el fondo y la sombra del piso son grises,
+    así que se quita todo lo gris que toca la orilla de la foto. Junto al pan la
+    sombra se tiñe un poco: abajo se acepta más color (gris_abajo)."""
+    rgb = leer(ruta)
+    suave = np.stack([nd.gaussian_filter(rgb[..., k], 1.2) for k in range(3)], -1)
+    tope = np.where(np.arange(len(rgb))[:, None] > len(rgb) * 0.7, gris_abajo, gris)
+    et, _ = nd.label((np.ptp(suave, axis=2) < tope) & (suave.min(2) > oscuro))
+    orillas = np.unique(np.concatenate([et[0], et[-1], et[:, 0], et[:, -1]]))
+    dentro = nd.binary_opening(~np.isin(et, orillas[orillas > 0]), iterations=5)
+    dentro = nd.binary_fill_holes(mayor(dentro))
+    guardar(limpiar_borde(rgb, dentro), suavizar(dentro), nombre, ancho)
+
+
 def fondo_gris(rgb, fuera):
     """Reconstruye el fondo gris liso a partir de lo que rodea al vaso."""
     h, w = fuera.shape
@@ -376,6 +390,8 @@ TAREAS = {
     "alita-2": lambda: alita(2),
     "alita-3": lambda: alita(3),
     "completa": lambda: fondo_blanco("fotos/Hamburguesa-completa.jpeg", "completa.webp", 1000),
+    "alitas-plato": lambda: sin_sombra("alitas-plato.jpg", "alitas-plato.webp", 1000, gris_abajo=19, oscuro=30),
+    **{"hamburguesa-" + h: (lambda h=h: sin_sombra(f"hamburguesa-{h}.jpg", f"hamburguesa-{h}.webp", 700)) for h in ("sencilla", "con-huevo", "doble")},
     "tomate": lambda: fondo_blanco("fotos/Tomate.jpeg", "tomate.webp", 760),
     "lechuga": lambda: fondo_blanco("fotos/Lechuga.jpeg", "lechuga.webp", 800),
     "base": lambda: fondo_blanco("fotos/pan.jpeg", "base.webp", 800, 0.52),

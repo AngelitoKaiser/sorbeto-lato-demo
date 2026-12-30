@@ -10,14 +10,24 @@ const STOCK = (() => {
   const cosa = (clave, corto, nombre, mas) => ({ clave, corto, nombre, pocas: 3, ...mas });
   const tallas = (s) => MENU[s].opciones.map((o) => cosa(`${s}/${o.id}`, o.nombre || MENU[s].nombre, `${MENU[s].uno || MENU[s].nombre} ${o.nombre.toLowerCase()}`.trim()));
   const sabores = (s, antes = "") => MENU[s].sabores.filter((x) => x.activo).map((x) => cosa(`${s}/${x.nombre}`, x.nombre, antes + x.nombre));
+  const marcas = (s) => tallas(s).map((c) => ({ ...c, soloMarca: true })), DE_RECETA = "Bajan solas por sus ingredientes. Aquí solo marcas si quieres dejar de vender una.";
+  // Ingredientes de un producto: { huevo: 1, ... }. En las hamburguesas salen de sus capas
+  function receta({ seccion, opcion }) {
+    if (seccion !== "hamburguesas") return RECETAS[`${seccion}/${opcion}`] || RECETAS[seccion] || {};
+    const r = {};
+    for (const c of MENU.hamburguesas.opciones.find((o) => o.id === opcion)?.capas || []) if (c !== "tapa") { const k = c === "base" ? "pan" : c; r[k] = (r[k] || 0) + 1; }
+    return r;
+  }
   // "pocas": desde qué número avisa. Las alitas se cuentan de una en una.
   const GRUPOS = [
-    { titulo: "Hamburguesas", partes: [{ titulo: "", cosas: tallas("hamburguesas") }] },
+    { titulo: "Ingredientes", partes: [{ titulo: "", nota: "Si uno se acaba, deja de venderse todo lo que lo lleva.", cosas: INGREDIENTES.map((x) => cosa(`ingredientes/${x.id}`, x.nombre, x.nombre, { ingrediente: true })) }] },
+    // Lo que tiene receta baja por sus ingredientes; aquí solo se marca
+    { titulo: "Hamburguesas", partes: [{ titulo: "", nota: DE_RECETA, cosas: marcas("hamburguesas") }] },
     { titulo: "Alitas", partes: [
       { titulo: "", nota: "Cuenta alitas sueltas: un pedido de 10 baja 10.", cosas: [cosa("alitas", "Alitas", "Alitas", { pocas: 30, paso: 10 })] },
       { titulo: "Aderezos", nota: "Solo se marcan: hay o se acabó.", cosas: MENU.alitas.aderezos.filter((a) => a.activo).map((a) => cosa(`aderezos/${a.nombre}`, a.nombre, `Aderezo ${a.nombre}`, { soloMarca: true })) },
     ] },
-    { titulo: "Papas", partes: ["papiCarne", "popCorn", "papasBacon", "papas"].map((s) => ({ titulo: MENU[s].nombre, cosas: tallas(s) })) },
+    { titulo: "Papas", partes: ["papiCarne", "papasBacon", "papas"].map((s, i) => ({ titulo: MENU[s].nombre, nota: i ? "" : DE_RECETA, cosas: marcas(s) })).concat({ titulo: MENU.popCorn.nombre, cosas: tallas("popCorn") }) },
     { titulo: "Sorbetos", partes: [
       { titulo: "Sencillos", nota: "Cuenta vasos: cada uno baja 1, sea del tamaño que sea.", cosas: sabores("sorbetesSencillos", "Sorbete ") },
       { titulo: "Especiales", cosas: sabores("sorbetesEspeciales", "Sorbete ") },
@@ -51,8 +61,9 @@ const STOCK = (() => {
   // Lo que gasta un producto: clave -> cuánto
   function gasta(p, veces = 1, suma = new Map()) {
     const n = veces * (p.cantidad || 1), mas = (clave, k) => suma.set(clave, (suma.get(clave) || 0) + k);
-    if (p.seccion === "combo") p.elegidos.forEach((u) => gasta({ ...u, cantidad: 1 }, n, suma));
-    else if (p.seccion === "alitas") {
+    if (p.seccion === "combo") { p.elegidos.forEach((u) => gasta({ ...u, cantidad: 1 }, n, suma)); return suma; }
+    Object.entries(receta(p)).forEach(([k, c]) => mas(`ingredientes/${k}`, c * n));
+    if (p.seccion === "alitas") {
       mas("alitas", parseInt(p.opcion, 10) * n);
       Object.entries(p.aderezos || {}).forEach(([a, k]) => k && mas(`aderezos/${a}`, k * n));
     } else mas(`${p.seccion}/${p.sabor || p.opcion}`, n);
@@ -60,14 +71,20 @@ const STOCK = (() => {
   }
   const sumar = (productos) => { const s = new Map(); productos.forEach((p) => gasta(p, 1, s)); return s; };
   // Lo que no alcanza para esos productos juntos
-  const falta = (productos) => [...sumar(productos)].filter(([k, n]) => n > quedan(k)).map(([k, n]) => ({ clave: k, nombre: cosas.get(k)?.nombre || k, pide: n, quedan: quedan(k) }));
+  const falta = (productos) => [...sumar(productos)].filter(([k, n]) => n > quedan(k)).map(([k, n]) => ({ clave: k, nombre: cosas.get(k)?.nombre || k, pide: n, quedan: quedan(k), afecta: cosas.get(k)?.ingrediente ? productos.filter((p) => gasta(p).has(k)).map((p) => PEDIDO.nombre(p)) : [] }));
   // Lo que impide sumar un producto a los que ya están
   const sinLugar = (nuevo, antes) => { const suyos = gasta(nuevo); return falta([...antes, nuevo]).find((f) => suyos.has(f.clave)); };
-  const enPalabras = (f) => (f.quedan > 0 ? `Solo quedan ${f.quedan}: ${f.nombre}` : `Se acabó: ${f.nombre}`);
+  const enPalabras = (f) => (f.afecta.length ? `${f.quedan > 0 ? "Queda poco" : "Se acabó"}: ${f.nombre}. No alcanza para ${[...new Set(f.afecta)].join(", ")}`
+    : f.clave === "alitas" ? (f.quedan > 0 ? `Solo quedan ${f.quedan} alitas` : "Se acabaron las alitas")
+    : f.quedan > 0 ? `Solo quedan ${f.quedan}: ${f.nombre}` : `Se acabó: ${f.nombre}`);
 
   const algunAderezo = () => MENU.alitas.aderezos.some((a) => a.activo && quedan(`aderezos/${a.nombre}`));
   // ¿Se puede pedir? Sirve también antes de elegir sabor o aderezos
   function hay(p) {
+    // Primero los ingredientes; en un combo, los de todo lo que trae
+    const partes = p.seccion === "combo" ? COMBOS.unidades(COMBOS.buscar(p.opcion)) : [p], suma = {};
+    partes.forEach((u) => Object.entries(receta(u)).forEach(([k, c]) => (suma[k] = (suma[k] || 0) + c)));
+    if (Object.entries(suma).some(([k, c]) => c > quedan(`ingredientes/${k}`))) return false;
     if (p.seccion === "alitas") return quedan("alitas") >= parseInt(p.opcion, 10) && algunAderezo();
     if (p.seccion !== "combo") {
       const { sabores: s } = MENU[p.seccion];
@@ -83,8 +100,17 @@ const STOCK = (() => {
     });
   }
 
+  // Por qué no se puede pedir, para el cliente
+  const motivo = (p) => { const f = falta([p])[0]; return f ? enPalabras(f) : p.seccion === "alitas" ? "Se acabaron los aderezos" : "Se acabó"; };
+  // Productos del menú que llevan un ingrediente, y lo que le falta a un producto
+  const loLlevan = (id) => ["hamburguesas", ...new Set(Object.keys(RECETAS).map((k) => k.split("/")[0]))].flatMap((s) => {
+    const con = MENU[s].opciones.filter((o) => receta({ seccion: s, opcion: o.id })[id]);
+    return con.length > 1 && con.length === MENU[s].opciones.length ? [s === "alitas" ? "Alitas" : MENU[s].nombre] : con.map((o) => PEDIDO.nombre({ seccion: s, opcion: o.id }));
+  });
+  const sinQue = (clave) => { const [seccion, opcion] = clave.split("/"); return Object.entries(receta({ seccion, opcion })).filter(([k, c]) => c > quedan(`ingredientes/${k}`)).map(([k]) => cosas.get(`ingredientes/${k}`).nombre); };
+
   return {
-    GRUPOS, estado, quedan, falta, sinLugar, hay, enPalabras,
+    GRUPOS, motivo, loLlevan, sinQue, estado, quedan, falta, sinLugar, hay, enPalabras,
     cosa: (clave) => cosas.get(clave),
     alCambiar(f) { oyentes.push(f); },
     // Escribir porciones: si suben, es que ya hay otra vez

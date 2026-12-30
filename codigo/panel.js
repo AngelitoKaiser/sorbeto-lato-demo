@@ -93,7 +93,7 @@
     if (p.fecha > Date.now() + 6e5) avisos.push(["grave", "La hora del ticket está adelantada."]);
     else if (dia(p.fecha) !== dia(Date.now())) avisos.push(["", `No es de hoy: se hizo el ${fecha(p.fecha)}`]);
     if (p.modo === "llevar" && r === null) avisos.push(["", "El recargo para llevar está por confirmar: no está en el total."]);
-    if (!antes) for (const f of STOCK.falta(p.productos)) avisos.push(["grave", `${STOCK.enPalabras(f)}${f.quedan > 0 ? ` y pide ${f.pide}` : ""}. Avísale al cliente antes de aceptar.`]);
+    if (!antes) for (const f of STOCK.falta(p.productos)) avisos.push(["grave", `${f.quedan > 0 ? `${f.nombre}: quedan ${f.quedan} y pide ${f.pide}` : `Se acabó: ${f.nombre}`}${f.afecta.length ? ` (${[...new Set(f.afecta)].join(", ")})` : ""}. Avísale al cliente antes de aceptar.`]);
     $(".alertas").replaceChildren(...avisos.map(([c, t]) => crear("li", c, t)));
     actual.repetido = !!antes;
     juzgar();
