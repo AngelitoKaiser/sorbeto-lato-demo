@@ -64,7 +64,7 @@
   }
 
   function productos(c, fotos, x, y, w, h) {
-    const alto = (u) => u.seccion === "gaseosa" || u.seccion.startsWith("sorbetes");
+    const alto = (u) => u.seccion === "gaseosa" || u.seccion === "colaLitro" || u.seccion.startsWith("sorbetes");
     const atras = fotos.filter((f) => alto(f.u)), frente = fotos.filter((f) => !alto(f.u)), f = frente.length, b = atras.length;
     const lugar = (i, n) => (i + 0.5) / n;
     const poner = (img, cx, lado, base, giro) => {
@@ -74,9 +74,20 @@
       s.addColorStop(0, "rgb(0 0 0 / .42)"); s.addColorStop(1, "transparent");
       c.save(); c.scale(1, 0.16); c.fillStyle = s; c.fillRect(-lado, -lado, lado * 2, lado * 2); c.restore();
       c.rotate((giro * Math.PI) / 180);
-      c.drawImage(img, -lado / 2, -lado * 0.96, lado, lado);
+      const h = (lado * img.height) / img.width;
+      c.drawImage(img, -lado / 2, -h * 0.96, lado, h);
       c.restore();
     };
+    if (!b && f === 3) { // tres platos: el primero grande atrás, los otros dos adelante
+      poner(frente[0].img, 0.5, Math.min(w * 0.66, h * 1.05), y + h * 0.7, -2);
+      poner(frente[1].img, 0.24, Math.min(w * 0.46, h * 0.72), y + h, -4);
+      return poner(frente[2].img, 0.76, Math.min(w * 0.46, h * 0.72), y + h, 4);
+    }
+    if (b > 2 && f === 1) { // muchos vasos: se asoman en fila detrás del plato
+      const lado = Math.min(w * 0.46, h * 0.86);
+      atras.forEach((p, i) => poner(p.img, 0.5 + (i - (b - 1) / 2) * (0.78 / (b - 1)), lado, y + h * 0.68, (i - (b - 1) / 2) * 4));
+      return poner(frente[0].img, 0.5, Math.min(w * 0.72, h * 0.9), y + h, -3);
+    }
     const grande = Math.min(h * (b ? 0.95 : 1.05), (w * (b && f === 1 ? 0.72 : 1.08)) / Math.max(1, f)); // los de adelante
     const largo = Math.min(h * 1.12, (w * 1.2) / Math.max(1, b));
     atras.forEach((p, i) => {
@@ -93,9 +104,9 @@
     const fotos = unidades.slice(0, 7).map((u) => {
       // Se ven distintos sabores; el cliente elige los suyos
       const t = (turnos[u.seccion] = (turnos[u.seccion] ?? -1) + 1), sabores = MENU[u.seccion].sabores?.filter((s) => s.activo);
-      const p = { ...u, ...(sabores && { sabor: sabores[(t + (u.seccion === "sorbetesSencillos" ? 2 : 0)) % sabores.length].nombre }) };
+      const p = { ...u, ...(sabores && { sabor: sabores[((t % (COMBOS.productoDe(combo, u).sabores || 99)) + (u.seccion === "sorbetesSencillos" ? 2 : 0)) % sabores.length].nombre }) };
       if (u.seccion === "alitas") p.aderezos = Object.fromEntries(MENU.alitas.aderezos.filter((a) => a.activo).slice(0, 3).map((a) => [a.nombre, 1]));
-      return { u, img: miniatura(p, null, Math.round(Math.min(620, H * 0.34 * dpr))) };
+      return { u, img: u.seccion === "alitas" ? platoDeAlitas(parseInt(u.opcion, 10)) : miniatura(p, null, Math.round(Math.min(620, H * 0.34 * dpr))) };
     });
     const [papel] = await Promise.all([fotoSuelta("papel.webp"), ...fotos.map((f) => f.img.lista)]);
     if (esta !== vez) return;
@@ -122,8 +133,10 @@
       const t = A * 0.4;
       estirar(c, "MARTES", M, arriba, W - M * 2, t * 0.41);
       estirar(c, "LOCO", M, arriba + t * 0.46, W - M * 2, t * 0.54);
-      zona = [M - 6, arriba + A * 0.36, W - M * 2 + 12, A * 0.4];
-      texto = [M, arriba + A * 0.81, W - M * 2];
+      // Si el combo trae más de dos cosas, la lista sube y la comida le cede sitio
+      const mas = Math.max(0, combo.productos.length - 2) * Math.min(17, A * 0.034) * 1.32;
+      zona = [M - 6, arriba + A * 0.36, W - M * 2 + 12, A * 0.41 - mas];
+      texto = [M, arriba + A * 0.81 - mas, W - M * 2];
       d = Math.min(W * 0.33, A * 0.22);
     }
     productos(c, fotos, ...zona);
@@ -132,7 +145,7 @@
     c.fillStyle = tinta.letra;
     const talla = letra(c, combo.nombre.toUpperCase(), libre, ancha ? A * 0.2 : A * 0.085);
     c.fillText(combo.nombre.toUpperCase(), tx, ty + talla * 0.86);
-    const renglones = combo.productos.map((p) => `${p.cantidad > 1 ? p.cantidad + " x " : ""}${PEDIDO.nombre({ ...p, opcion: String(p.opcion) })}`);
+    const renglones = combo.productos.map((p) => `${p.cantidad > 1 ? p.cantidad + " x " : ""}${COMBOS.nombreDe(combo, { ...p, opcion: String(p.opcion) })}`);
     let chica = ancha ? 24 : Math.min(17, A * 0.034), y = ty + talla * 0.9;
     c.font = `700 ${chica}px Bricolage, sans-serif`;
     const larga = Math.max(...renglones.map((r) => c.measureText(r).width));
@@ -145,13 +158,14 @@
     c.fillStyle = tinta.circulo;
     c.beginPath(); c.arc(0, 0, r, 0, 7); c.fill();
     c.fillStyle = tinta.numero; c.textAlign = "center";
-    const antes = dinero(COMBOS.normal(combo)), precio = dinero(combo.precio);
-    if (COMBOS.normal(combo) > combo.precio) {
+    const normal = COMBOS.normal(combo), precio = dinero(combo.precio);
+    if (normal > combo.precio) {
+      const antes = dinero(normal);
       const ta = letra(c, antes, d * 0.42, d * 0.21), m = c.measureText(antes).width / 2;
       c.fillText(antes, 0, -r * 0.36);
       c.strokeStyle = tinta.numero; c.lineWidth = Math.max(2.5, d * 0.026);
       c.beginPath(); c.moveTo(-m - 5, -r * 0.36 - ta * 0.28); c.lineTo(m + 5, -r * 0.36 - ta * 0.56); c.stroke();
-    }
+    } else { c.font = `700 ${d * 0.135}px Bricolage, sans-serif`; c.fillText("A tan solo", 0, -r * 0.4); }
     const tp = letra(c, precio, d * 0.82, d * 0.42);
     c.fillText(precio, 0, r * 0.3 + tp * 0.18);
     c.restore();
@@ -278,7 +292,7 @@
     const c = combos[actual], normal = COMBOS.normal(c);
     puntos.forEach((p, i) => p.setAttribute("aria-current", i === actual));
     $(".martes-pedir").textContent = `Pedir ${c.nombre} · ${dinero(c.precio)}`;
-    $(".martes-texto").textContent = `Combo ${c.nombre}: ${c.productos.map((p) => `${p.cantidad > 1 ? p.cantidad + " x " : ""}${PEDIDO.nombre({ ...p, opcion: String(p.opcion) })}`).join(" y ")}. ${normal > c.precio ? `Precio normal ${dinero(normal)}, ` : ""}Martes Loco ${dinero(c.precio)}`;
+    $(".martes-texto").textContent = `Combo ${c.nombre}: ${c.productos.map((p) => `${p.cantidad > 1 ? p.cantidad + " x " : ""}${COMBOS.nombreDe(c, { ...p, opcion: String(p.opcion) })}`).join(", ")}. ${normal > c.precio ? `Precio normal ${dinero(normal)}, ` : ""}Martes Loco ${dinero(c.precio)}`;
   }
   function vestir() {
     seccion.style.setProperty("--afiche", combos[actual].color);
@@ -328,8 +342,10 @@
   dialogo.querySelector(".cerrar").onclick = () => dialogo.close();
   dialogo.addEventListener("click", (e) => e.target === dialogo && dialogo.close());
 
+  // Los que comparten sabores ("2 sabores a elegir") se eligen juntos y cuentan como uno
+  const juntas = (u) => { const p = COMBOS.productoDe(borrador.combo, u); return p.sabores ? borrador.unidades.filter((x) => COMBOS.productoDe(borrador.combo, x) === p) : [u]; };
   function revisar() {
-    const n = borrador.unidades.filter(faltaElegir).length;
+    const n = borrador.unidades.filter((u) => faltaElegir(u) && juntas(u)[0] === u).length;
     agregar.setAttribute("aria-disabled", n > 0);
     agregar.textContent = n ? (n === 1 ? "Te falta elegir 1" : `Te falta elegir ${n}`) : `Agregar combo · ${dinero(borrador.combo.precio)}`;
   }
@@ -337,18 +353,65 @@
     const i = borrador.unidades.findIndex(faltaElegir);
     if (i >= 0) cuerpo.querySelector(`[data-unidad="${i}"]`).scrollIntoView({ block: "nearest", behavior: sinMovimiento.matches ? "auto" : "smooth" });
   }
+  // Varios sorbetes con pocos sabores: se marcan los sabores y se reparte cuántos de cada uno
+  function compartidos(g, u, grupo, limite, sabores) {
+    const N = grupo.length, titulo = COMBOS.nombreDe(borrador.combo, u);
+    const fila = crear("div", "chips"), reparto = crear("div", "reparto");
+    let elegidos = [...new Set(grupo.map((x) => x.sabor).filter(Boolean))].map((s) => [s, grupo.filter((x) => x.sabor === s).length]);
+    const partes = () => elegidos.forEach((e, i) => (e[1] = Math.floor(N / elegidos.length) + (i < N % elegidos.length ? 1 : 0)));
+    function aplicar() {
+      const lista = elegidos.flatMap(([s, n]) => Array(n).fill(s));
+      grupo.forEach((x, i) => { if (lista[i]) x.sabor = lista[i]; else delete x.sabor; });
+      [...fila.children].forEach((b) => b.setAttribute("aria-pressed", elegidos.some(([s]) => s === b.textContent)));
+      reparto.replaceChildren(...(elegidos.length < 2 ? [] : elegidos.map((e, i) => {
+        const otro = elegidos[(i + 1) % elegidos.length], r = crear("div", "reparto-fila"), pasos = crear("div", "pasos");
+        const boton = (signo, texto, de, a) => {
+          const b = crear("button", "", signo);
+          b.setAttribute("aria-label", `${texto} ${e[0]}`);
+          b.disabled = de[1] < 2; // al menos uno de cada sabor elegido
+          b.onclick = () => { de[1]--; a[1]++; aplicar(); reparto.children[i].querySelectorAll("button")[signo === "+" ? 1 : 0].focus(); };
+          return b;
+        };
+        pasos.append(boton("−", "Uno menos de", e, otro), crear("output", "", e[1]), boton("+", "Uno más de", otro, e));
+        r.append(crear("span", "", e[0]), pasos);
+        return r;
+      })));
+      revisar();
+    }
+    g.append(crear("h3", "", `${N} x ${titulo}`), crear("p", "nota", limite === 1 ? "Elige 1 sabor para todos" : `Elige hasta ${limite} sabores`));
+    fila.setAttribute("role", "group");
+    fila.setAttribute("aria-label", `Sabores: ${titulo}`);
+    sabores.filter((s) => s.activo).forEach((s) => {
+      const b = crear("button"), bola = crear("i");
+      bola.style.background = colorDeBola(s);
+      b.append(bola, crear("span", "", s.nombre));
+      b.onclick = () => {
+        if (elegidos.some(([x]) => x === s.nombre)) elegidos = elegidos.filter(([x]) => x !== s.nombre);
+        else elegidos = [...elegidos.slice(0, limite - 1), [s.nombre, 0]]; // ya completo: cambia el último
+        partes();
+        aplicar();
+      };
+      fila.append(b);
+    });
+    g.append(reparto, fila);
+    aplicar();
+    return g;
+  }
   function armar() {
     const { combo, unidades } = borrador;
     $("#combo-titulo").textContent = combo.nombre;
     cuerpo.replaceChildren();
-    const fijos = unidades.filter((u) => u.seccion !== "alitas" && !MENU[u.seccion].sabores).map((u) => PEDIDO.nombre(u));
-    if (fijos.length) cuerpo.append(crear("p", "combo-trae", "Trae " + [...new Set(fijos)].map((n) => { const k = fijos.filter((x) => x === n).length; return (k > 1 ? k + " x " : "") + n; }).join(" y ")));
+    const fijos = unidades.filter((u) => u.seccion !== "alitas" && !MENU[u.seccion].sabores).map((u) => COMBOS.nombreDe(combo, u));
+    if (fijos.length) cuerpo.append(crear("p", "combo-trae", "Trae " + [...new Set(fijos)].map((n) => { const k = fijos.filter((x) => x === n).length; return (k > 1 ? k + " x " : "") + n; }).join(", ")));
+    if (combo.productos.some((p) => p.porConfirmar)) cuerpo.append(crear("p", "nota combo-duda", "Tamaño de lo que va gratis: por confirmar"));
     unidades.forEach((u, i) => {
       const { sabores } = MENU[u.seccion];
       if (u.seccion !== "alitas" && !sabores) return;
       const g = crear("section", "combo-grupo"), iguales = unidades.filter((x) => x.seccion === u.seccion && x.opcion === u.opcion);
       g.dataset.unidad = i;
-      g.append(crear("h3", "", PEDIDO.nombre(u) + (iguales.length > 1 ? ` (${iguales.indexOf(u) + 1} de ${iguales.length})` : "")));
+      const limite = COMBOS.productoDe(combo, u).sabores;
+      if (limite) return void (juntas(u)[0] === u && cuerpo.append(compartidos(g, u, juntas(u), limite, sabores)));
+      g.append(crear("h3", "", COMBOS.nombreDe(combo, u) + (iguales.length > 1 ? ` (${iguales.indexOf(u) + 1} de ${iguales.length})` : "")));
       if (u.seccion === "alitas") {
         g.append(crear("p", "nota", u.aderezos ? PEDIDO.detalle(u) : "Elige con qué aderezos las quieres"));
         const b = crear("button", "boton-grande banar-combo", u.aderezos ? "Cambiar aderezos" : "Arma tus alitas");

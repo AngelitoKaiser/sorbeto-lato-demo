@@ -2,7 +2,7 @@
    La página lo escribe y el panel lo lee. Lleva los productos, no sus
    precios: el panel siempre cobra con los precios de datos/menu.js. */
 const CODIGO = (() => {
-  const CORTOS = { hamburguesas: "h", alitas: "a", papiCarne: "c", papasBacon: "b", papas: "p", popCorn: "m", gaseosa: "g", sorbetesSencillos: "s", sorbetesEspeciales: "e", combo: "k" };
+  const CORTOS = { hamburguesas: "h", alitas: "a", papiCarne: "c", papasBacon: "b", papas: "p", popCorn: "m", gaseosa: "g", colaLitro: "l", sorbetesSencillos: "s", sorbetesEspeciales: "e", combo: "k" };
   const LARGOS = Object.fromEntries(Object.entries(CORTOS).map(([l, c]) => [c, l]));
   const MARCA = "SL1", MODOS = { l: "local", v: "llevar" }, PAGOS = { e: "efectivo", t: "transferencia", d: "deuna" };
   const letra = (tabla, valor) => Object.keys(tabla).find((k) => tabla[k] === valor) || "";
@@ -28,7 +28,7 @@ const CODIGO = (() => {
       if (typeof extra !== "string") return null;
       p.sabor = extra;
     }
-    return PEDIDO.valido(p) ? p : null;
+    return PEDIDO.valido(p, dentro) ? p : null;
   }
   return {
     escribir: ({ numero, fecha, productos, modo, pago, total }) => JSON.stringify([MARCA, numero, Math.round(fecha / 60000), letra(MODOS, modo), letra(PAGOS, pago), Math.round(total * 100), productos.map(cerrar)]),

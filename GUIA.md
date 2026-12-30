@@ -8,7 +8,7 @@ Todo se hace en un solo archivo: `datos/promos.js`. Se puede desde el celular.
 2. Donde dice `main`, cambia a la rama **`pruebas`**.
 3. Abre la carpeta `datos` y luego `promos.js`.
 4. Toca el **lápiz** (Edit this file).
-5. Busca el último combo, "Pop Loco". Termina con esta línea:
+5. Busca el último combo, "Deliciolato". Termina con esta línea:
 
    ```
        },
@@ -46,10 +46,22 @@ WhatsApp salen solos.
 | Porción de papas | `papas` | `pequena`, `mediana`, `grande` |
 | Pop corn chicken | `popCorn` | `pequena`, `grande` |
 | Gaseosa | `gaseosa` | `personal` |
+| Cola de 1 litro (solo en combos) | `colaLitro` | `litro` |
 | Sorbete sencillo | `sorbetesSencillos` | `7oz`, `12oz`, `16oz` |
 | Sorbete especial | `sorbetesEspeciales` | `7oz`, `12oz`, `16oz` |
 
 Van entre comillas y con mayúsculas y minúsculas iguales a la tabla.
+
+## Productos gratis y sabores limitados
+
+A un producto del combo le puedes agregar:
+
+- `gratis: true`: sale como "gratis".
+- `sabores: 2`: el cliente elige como máximo 2 sabores distintos entre todos.
+- `porConfirmar: true`: todavía no se sabe el tamaño. El combo sale sin precio tachado.
+- `como: "Sorbete"`: lo que se lee en vez del nombre del menú.
+
+**Cuando confirmes un tamaño:** pon la `opcion` correcta y borra `como` y `porConfirmar`.
 
 ## Colores que quedan bien
 

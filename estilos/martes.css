@@ -38,6 +38,11 @@
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chips button { min-height: 44px; padding: 0 14px 0 10px; border-radius: 12px; background: #fbe9c4; display: flex; align-items: center; gap: 8px; font-size: 16px; }
 .chips i { width: 24px; height: 24px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgb(44 18 6 / .28); }
+.combo-duda { margin: -12px 0 20px; }
+.reparto { display: grid; gap: 6px; margin-bottom: 12px; }
+.reparto:empty { display: none; }
+.reparto-fila { display: flex; justify-content: space-between; align-items: center; padding: 6px 6px 6px 14px; border-radius: 14px; background: #fbe9c4; font-size: 17px; font-weight: 700; }
+.reparto button:disabled { opacity: .4; }
 .agregar-combo { flex: none; width: calc(100% - 32px); margin: 10px 16px calc(env(safe-area-inset-bottom) + 14px); }
 
 /* Celular acostado: todo cabe en la pantalla */

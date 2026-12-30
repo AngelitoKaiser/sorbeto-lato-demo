@@ -19,12 +19,22 @@ const COMBOS = (() => {
     if (malo) console.error(`datos/promos.js: el combo "${c.nombre}" ${malo}`);
     return !malo;
   });
+  const productoDe = (c, u) => c.productos.find((p) => p.seccion === u.seccion && String(p.opcion) === u.opcion);
   return {
     lista,
     buscar: (nombre) => lista.find((c) => c.nombre === nombre),
     // Cada producto por separado: 2 gaseosas son dos unidades
     unidades: (c) => c.productos.flatMap((p) => Array.from({ length: p.cantidad }, () => ({ seccion: p.seccion, opcion: String(p.opcion) }))),
-    normal: (c) => c.productos.reduce((t, p) => t + opcion(p).precio * p.cantidad, 0),
+    // Lo que costaría suelto; null si todavía falta confirmar algún tamaño o precio
+    normal: (c) => (c.productos.some((p) => p.porConfirmar || !(opcion(p).precio > 0)) ? null : c.productos.reduce((t, p) => t + opcion(p).precio * p.cantidad, 0)),
+    // El producto del combo al que pertenece una unidad
+    productoDe,
+    nombreDe(c, u) {
+      const p = productoDe(c, u);
+      return (p?.como || PEDIDO.nombre(u)) + (p?.gratis ? " gratis" : "");
+    },
+    // "2 sabores a elegir": cuántos distintos trae como máximo
+    saboresBien: (c, unidades) => c.productos.every((p) => !p.sabores || new Set(unidades.filter((u) => productoDe(c, u) === p).map((u) => u.sabor)).size <= p.sabores),
     esHoy: () => promos.probarHoy === true || ahora().dia === MARTES_ES,
     segundosQueFaltan() {
       const { dia, segundos } = ahora();

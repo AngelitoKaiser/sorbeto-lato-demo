@@ -12,13 +12,14 @@ const PEDIDO = (() => {
 
   const opcionDe = (p) => (p.seccion === "combo" ? COMBOS.buscar(p.opcion) : MENU[p.seccion]?.opciones.find((o) => o.id === p.opcion));
   const huella = (p) => [p.seccion, p.opcion, p.sabor || "", p.aderezos ? Object.entries(p.aderezos).sort().join() : "", ...(p.elegidos || []).map(huella).sort()].join("|");
-  function valido(p) {
+  function valido(p, enCombo) {
     const o = opcionDe(p);
     if (!o || !(p.cantidad > 0)) return false;
     if (p.seccion === "combo") {
       const trae = (lista) => lista.map((u) => u.seccion + u.opcion).sort().join();
-      return (p.elegidos || []).every((u) => u.seccion !== "combo" && valido({ ...u, cantidad: 1 })) && trae(p.elegidos || []) === trae(COMBOS.unidades(o));
+      return (p.elegidos || []).every((u) => u.seccion !== "combo" && valido({ ...u, cantidad: 1 }, true)) && trae(p.elegidos || []) === trae(COMBOS.unidades(o)) && COMBOS.saboresBien(o, p.elegidos);
     }
+    if (MENU[p.seccion].soloCombo && enCombo !== true) return false;
     if (MENU[p.seccion].sabores) return MENU[p.seccion].sabores.some((s) => s.nombre === p.sabor && s.activo);
     if (p.seccion !== "alitas") return true;
     const suma = Object.entries(p.aderezos || {}).reduce((t, [n, c]) => (MENU.alitas.aderezos.some((a) => a.nombre === n && a.activo) ? t + c : NaN), 0);
@@ -27,7 +28,7 @@ const PEDIDO = (() => {
 
   try {
     const g = JSON.parse(localStorage.getItem(LLAVE));
-    if (g) { productos = g.productos.filter(valido); modo = g.modo; pago = formas.includes(g.pago) ? g.pago : null; sellado = g.sellado || null; }
+    if (g) { productos = g.productos.filter((p) => valido(p)); modo = g.modo; pago = formas.includes(g.pago) ? g.pago : null; sellado = g.sellado || null; }
   } catch { /* sin memoria guardada se empieza de cero */ }
 
   function memoria() {
@@ -45,13 +46,13 @@ const PEDIDO = (() => {
     if (p.seccion === "combo") return "Combo " + o.nombre;
     if (p.seccion === "alitas") return `${parseInt(o.id, 10)} alitas con papas`;
     if (p.seccion.startsWith("sorbetes")) return `${MENU[p.seccion].uno} de ${o.nombre}`;
-    return `${MENU[p.seccion].uno || MENU[p.seccion].nombre} ${o.nombre.toLowerCase()}`;
+    return `${MENU[p.seccion].uno || MENU[p.seccion].nombre} ${o.nombre.toLowerCase()}`.trim();
   }
   // Lo que trae un combo, un renglón por producto; los iguales van juntos
   function contenido(p) {
     const cuenta = new Map();
     for (const u of p.elegidos) {
-      const t = nombre(u) + (detalle(u) ? ": " + detalle(u) : "");
+      const t = COMBOS.nombreDe(opcionDe(p), u) + (detalle(u) ? ": " + detalle(u) : "");
       cuenta.set(t, (cuenta.get(t) || 0) + 1);
     }
     return [...cuenta].map(([t, n]) => (n > 1 ? n + " x " : "") + t);

@@ -92,6 +92,14 @@ const MENU = {
       { nombre: "Sprite",           foto: "gaseosa-sprite.webp",     color: "#dfeee4", tapa: "#1c9a4b", activo: true },
     ],
   },
+  /* Solo viene en combos de Martes Loco: no se vende suelta en la página.
+     PRECIO POR CONFIRMAR con el dueño. */
+  colaLitro: {
+    nombre: "Cola de 1 litro",
+    foto: "gaseosa-coca-cola.webp",
+    soloCombo: true,
+    opciones: [{ id: "litro", nombre: "", precio: null }],
+  },
   sorbetesSencillos: {
     nombre: "Sorbetes sencillos",
     uno: "Sorbete sencillo",
