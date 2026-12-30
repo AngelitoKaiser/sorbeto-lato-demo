@@ -34,11 +34,6 @@
     img.src = "fotos/" + nombre;
     return img;
   }
-  function plato(n) {
-    const l = platoDeAlitas(n, turno);
-    turno = l.lista.then(() => new Promise((r) => setTimeout(r, 30)));
-    return l;
-  }
 
   /* ---------- Tarjetas ---------- */
   function sumar(p, foto) {
@@ -97,7 +92,7 @@
   function armarOpciones(v, clave) { // hamburguesas y alitas: una tarjeta por opción
     const lista = [], alitas = clave === "alitas";
     MENU[clave].opciones.forEach((o, i) => {
-      const f = forma(v, o.id), foto = alitas ? plato(parseInt(o.id, 10)) : suelta(o.foto);
+      const f = forma(v, o.id), foto = suelta(o.foto);
       const { t, texto } = tarjeta({ nombre: o.nombre, foto, forma: f, color: COLORES_TARJETA[(alitas ? [1, 2, 3, 1, 2, 1, 3][i % 7] : i + 1) % 4] });
       const p = { seccion: clave, opcion: o.id }, cuenta = () => cuantos(clave, o.id);
       const b = alitas ? boton(texto, `${PEDIDO.nombre(p)}, ${dinero(o.precio)}. Elegir aderezos`, dinero(o.precio), SIGUE, cuenta, () => { if (!STOCK.hay(p)) return avisar(STOCK.motivo(p)); irASeccion("alitas"); elegirAlitas(o.id); })

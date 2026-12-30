@@ -14,6 +14,7 @@ const INGREDIENTES = [
   { id: "pan",       nombre: "Pan" },
   { id: "tomate",    nombre: "Tomate" },
   { id: "lechuga",   nombre: "Lechuga" },
+  { id: "cebolla",   nombre: "Cebolla" },
 ];
 
 /* El número es cuántas porciones gasta. Para un tamaño distinto, agrega

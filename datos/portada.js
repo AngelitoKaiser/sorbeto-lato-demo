@@ -39,7 +39,7 @@ const PORTADA = [
     boton: "Elegir aderezo",
     colores: { pared: "#f4b41a", piso: "#f9c036", titulo: "#1d5136", texto: "#123523", boton: "#1d5136", textoBoton: "#fff4d2" },
     cosas: [
-      { foto: "alitas-plato.webp", ancho: 1.04, x: 0, cerca: 1.55, giro: -3 },
+      { foto: "alitas-20.webp", ancho: 1.04, x: 0, cerca: 1.55, giro: -3 },
     ],
   },
   {

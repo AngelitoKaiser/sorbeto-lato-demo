@@ -8,16 +8,16 @@ const MENU = {
     /* "foto" es la del menú, el pedido y los combos.
        "capas" es la receta: arma la hamburguesa por capas y baja el stock.
        Va de abajo hacia arriba, con los nombres de datos/capas.js.
-       POR CONFIRMAR con el dueño: están armadas según las fotos de prueba.
+       POR CONFIRMAR con el dueño: si la completa lleva cebolla (en su foto no se ve).
        Cuando estén confirmadas, cambia capasConfirmadas a true. */
     capasConfirmadas: false,
     opciones: [
       { id: "sencilla", nombre: "Sencilla", precio: 1.50, foto: "hamburguesa-sencilla.webp",
-        capas: ["base", "carne", "queso", "tomate", "lechuga", "tapa"] },
+        capas: ["base", "cebolla", "carne", "queso", "tomate", "lechuga", "tapa"] },
       { id: "con-huevo", nombre: "Sencilla con huevo", precio: 1.75, foto: "hamburguesa-con-huevo.webp",
-        capas: ["base", "carne", "queso", "huevo", "tomate", "lechuga", "tapa"] },
+        capas: ["base", "carne", "cebolla", "tomate", "lechuga", "huevo", "tapa"] },
       { id: "doble", nombre: "Doble carne", precio: 2.25, foto: "hamburguesa-doble.webp",
-        capas: ["base", "carne", "queso", "carne", "queso", "tomate", "lechuga", "tapa"] },
+        capas: ["base", "carne", "queso", "carne", "queso", "cebolla", "tomate", "lechuga", "tapa"] },
       { id: "completa", nombre: "Completa", precio: 3.50, foto: "completa.webp",
         capas: ["base", "lechuga", "carne", "queso", "huevo", "tocino", "tomate", "lechuga", "tapa"] },
     ],
@@ -26,13 +26,13 @@ const MENU = {
     nombre: "Combos alitas",
     nota: "Incluyen papas",
     opciones: [
-      { id: "4",  nombre: "4 alitas",  precio: 3.00 },
-      { id: "6",  nombre: "6 alitas",  precio: 5.00 },
-      { id: "8",  nombre: "8 alitas",  precio: 6.00 },
-      { id: "10", nombre: "10 alitas", precio: 8.00 },
-      { id: "15", nombre: "15 alitas", precio: 10.00 },
-      { id: "20", nombre: "20 alitas", precio: 15.00 },
-      { id: "30", nombre: "30 alitas", precio: 20.00 },
+      { id: "4",  nombre: "4 alitas",  precio: 3.00, foto: "alitas-4.webp" },
+      { id: "6",  nombre: "6 alitas",  precio: 5.00, foto: "alitas-6.webp" },
+      { id: "8",  nombre: "8 alitas",  precio: 6.00, foto: "alitas-8.webp" },
+      { id: "10", nombre: "10 alitas", precio: 8.00, foto: "alitas-10.webp" },
+      { id: "15", nombre: "15 alitas", precio: 10.00, foto: "alitas-15.webp" },
+      { id: "20", nombre: "20 alitas", precio: 15.00, foto: "alitas-20.webp" },
+      { id: "30", nombre: "30 alitas", precio: 20.00, foto: "alitas-30.webp" },
     ],
     /* Aderezos de "Arma tus alitas".
        corto   nombre para las etiquetas y botones

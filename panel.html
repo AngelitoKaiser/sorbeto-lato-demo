@@ -14,10 +14,9 @@
   <h1>Sorbeto Lato' <span>Panel</span></h1>
   <p>Muestra: todo se guarda solo en este equipo</p>
 </header>
-<nav class="vistas" aria-label="Panel"><button type="button" data-vista="pedidos">Pedidos</button><button type="button" data-vista="stock">Stock <b hidden></b></button></nav>
+<nav class="vistas" aria-label="Panel"><button type="button" data-vista="pedidos">Pedidos <b hidden></b></button><button type="button" data-vista="stock">Stock <b hidden></b></button></nav>
 <main>
 <div id="pedidos">
-<p class="hecho" role="status" hidden><span></span><button type="button">Deshacer</button></p>
 <section class="verificar" aria-labelledby="ver-titulo">
   <h2 id="ver-titulo">Verificar pedido</h2>
   <label class="subir">
@@ -44,13 +43,15 @@
     </div>
     <p class="regla">Prepara lo que dice “Pedido original”. Si la imagen dice otra cosa, la cambiaron.</p>
     <button type="button" class="aceptar">Aceptar pedido</button>
+    <button type="button" class="despues"></button>
   </div>
 </section>
-<section class="aceptados" aria-labelledby="ace-titulo">
-  <h2 id="ace-titulo">Pedidos aceptados</h2>
-  <p class="ninguno">Aquí quedan los que aceptes. Si un ticket llega dos veces, el panel te avisa.</p>
-  <ul></ul>
+<section class="tablero" aria-labelledby="tab-titulo">
+  <h2 id="tab-titulo">Pedidos</h2>
+  <div class="estados" role="group" aria-label="Qué pedidos ver"></div>
+  <div class="columnas"></div>
 </section>
+<p class="hecho" role="status" hidden><span></span><button type="button">Deshacer</button></p>
 </div>
 <section id="stock" aria-labelledby="stock-titulo" hidden>
   <h2 id="stock-titulo">¿Qué hay hoy?</h2>

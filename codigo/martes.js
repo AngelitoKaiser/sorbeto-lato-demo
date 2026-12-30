@@ -106,7 +106,7 @@
       const t = (turnos[u.seccion] = (turnos[u.seccion] ?? -1) + 1), sabores = MENU[u.seccion].sabores?.filter((s) => s.activo);
       const p = { ...u, ...(sabores && { sabor: sabores[((t % (COMBOS.productoDe(combo, u).sabores || 99)) + (u.seccion === "sorbetesSencillos" ? 2 : 0)) % sabores.length].nombre }) };
       if (u.seccion === "alitas") p.aderezos = Object.fromEntries(MENU.alitas.aderezos.filter((a) => a.activo).slice(0, 3).map((a) => [a.nombre, 1]));
-      return { u, img: u.seccion === "alitas" ? platoDeAlitas(parseInt(u.opcion, 10)) : miniatura(p, null, Math.round(Math.min(620, H * 0.34 * dpr))) };
+      return { u, img: u.seccion === "alitas" ? platoDeAlitas(u.opcion) : miniatura(p, null, Math.round(Math.min(620, H * 0.34 * dpr))) };
     });
     const [papel] = await Promise.all([fotoSuelta("papel.webp"), ...fotos.map((f) => f.img.lista)]);
     if (esta !== vez) return;

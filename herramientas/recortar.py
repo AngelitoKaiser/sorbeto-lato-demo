@@ -12,6 +12,7 @@ import cv2
 import numpy as np
 from PIL import Image
 from scipy import ndimage as nd
+from scipy.optimize import least_squares
 
 ORIGEN = Path(sys.argv[1])
 DESTINO = Path(__file__).resolve().parent.parent / "fotos"
@@ -71,6 +72,95 @@ def sin_sombra(ruta, nombre, ancho, gris=17, gris_abajo=48, oscuro=95):
     et, _ = nd.label((np.ptp(suave, axis=2) < tope) & (suave.min(2) > oscuro))
     orillas = np.unique(np.concatenate([et[0], et[-1], et[:, 0], et[:, -1]]))
     dentro = nd.binary_opening(~np.isin(et, orillas[orillas > 0]), iterations=5)
+    dentro = nd.binary_fill_holes(mayor(dentro))
+    guardar(limpiar_borde(rgb, dentro), suavizar(dentro), nombre, ancho)
+
+
+def sin_pepinillo():
+    """La sencilla no lleva pepinillo: las dos rodajas toman el color de la cebolla
+    caramelizada que tienen al lado."""
+    f = np.array(Image.open(DESTINO / "hamburguesa-sencilla.webp").convert("RGBA"))
+    y, x = np.mgrid[0:f.shape[0], 0:f.shape[1]]
+    zona = (y > 462) & (y < 534) & (((x > 104) & (x < 306)) | ((x > 440) & (x < 612)))
+    rgb = f[..., :3].astype(np.float32)
+    verde = zona & (rgb[..., 1] > rgb[..., 0] * 0.68) & (rgb[..., 2] < rgb[..., 0] * 0.47) & (rgb[..., 0] < 200) | zona & (rgb[..., 1] > rgb[..., 0] * 0.9) & (rgb[..., 0] < 215)
+    verde = nd.binary_fill_holes(nd.binary_closing(nd.binary_opening(verde, iterations=1), iterations=4)) & zona
+    m = nd.gaussian_filter(verde.astype(np.float32), 1.5)[..., None]
+    luz = rgb @ np.array([.3, .59, .11], np.float32)
+    cebolla = np.stack([np.interp(luz, [0, 40, 90, 140, 190, 255], v) for v in
+                        ([0, 66, 146, 206, 234, 255], [0, 32, 84, 140, 190, 245], [0, 12, 34, 74, 130, 220])], -1)
+    f[..., :3] = np.clip(rgb * (1 - m) + cebolla * m, 0, 255)
+    Image.fromarray(f).save(DESTINO / "hamburguesa-sencilla.webp", quality=86, method=6)
+
+
+def cebolla():
+    """Dibujo (falta una foto): aros de cebolla morada vistos desde arriba."""
+    n = 1400
+    luz = np.zeros((n, n, 4), np.float32)
+    y, x = np.mgrid[0:n, 0:n].astype(np.float32)
+    azar = np.random.default_rng(4)
+    veta = nd.gaussian_filter1d(azar.random(720), 1.2, mode="wrap")
+    for cx, cy, r0, giro in ((470, 520, 330, 0.3), (930, 560, 350, 1.1), (690, 900, 340, 2.0)):
+        for r in (r0, r0 * .72, r0 * .47):
+            ang = np.arctan2(y - cy, x - cx)
+            d = np.hypot((x - cx) * 1.04, y - cy) - r * (1 + .025 * np.sin(2 * ang + giro) + .014 * np.sin(3 * ang + r))
+            g = r0 * .105
+            a = np.clip((g - np.abs(d)) / 3, 0, 1)
+            t = np.clip((d + g) / (2 * g), 0, 1)                       # 0 adentro, 1 en la piel morada
+            v = veta[((ang + np.pi) / (2 * np.pi) * 719).astype(int)] - .5
+            morado = np.clip((t - .62) / .3, 0, 1)[..., None]
+            carne = np.array([247, 236, 240], np.float32) - np.array([22, 44, 26], np.float32) * (t[..., None] * .8 + v[..., None] * .9)
+            piel = np.array([142, 42, 108], np.float32) + 60 * v[..., None]
+            c = carne * (1 - morado) + piel * morado
+            c += 46 * np.exp(-((t - .4) / .12) ** 2)[..., None] * np.clip(np.sin(ang * 2 + giro), 0, 1)[..., None]
+            sombra = nd.gaussian_filter(np.roll(a, 14, 0), 9) * .4      # sobre los aros de abajo
+            luz[..., :3] *= 1 - (sombra * (1 - a))[..., None]
+            luz[..., :3] = luz[..., :3] * (1 - a[..., None]) + c * a[..., None]
+            luz[..., 3] = np.maximum(luz[..., 3], a)
+    guardar(np.clip(luz[..., :3], 0, 255), luz[..., 3], "cebolla.webp", 760)
+
+
+def plato_redondo(ruta, nombre, ancho):
+    """Plato claro sobre blanco: la sombra es suave y el borde del plato no. Desde
+    afuera hacia el centro, el primer cambio brusco en cada ángulo es el borde;
+    esos puntos se ajustan a la forma de un plato."""
+    rgb = leer(ruta)
+    h, w = rgb.shape[:2]
+    color = np.ptp(nd.gaussian_filter(rgb, (3, 3, 0)), axis=2) > 45
+    ys, xs = np.nonzero(mayor(nd.binary_closing(color, iterations=20)))
+    cx, cy = (xs.min() + xs.max()) / 2, (ys.min() + ys.max()) / 2
+    borde = nd.gaussian_gradient_magnitude(rgb.mean(2), 2.0)
+    borde[:6] = borde[-6:] = borde[:, :6] = borde[:, -6:] = 0
+    # El centro sale de los puntos más a la izquierda y a la derecha
+    fila = borde[int(cy) - 60:int(cy) + 60] > 5
+    cx = np.median([(np.nonzero(f)[0][0] + np.nonzero(f)[0][-1]) / 2 for f in fila])
+    # t se mide desde arriba; el plato es simétrico: se mira a los dos lados
+    t = np.linspace(0, np.pi, 720)
+    r = np.arange(60, int(np.hypot(w, h) / 2))
+    def lejano(lado):
+        g = nd.map_coordinates(borde, [cy - np.outer(np.cos(t), r), cx + lado * np.outer(np.sin(t), r)], order=1, mode="constant") > 5
+        return np.array([r[np.nonzero(f)[0][-1]] if f.any() else 0 for f in g], float)
+    lejos = np.maximum(lejano(-1), lejano(1))
+    lejos = nd.median_filter(lejos, 25)
+    # Dos medias elipses (arriba y abajo) apenas aplanadas: así no puede ondularse
+    px, py = lejos * np.sin(t), cy - lejos * np.cos(t)
+    def fuera(q, x, y):
+        y0, a, alto, bajo, pa, pb = q
+        d = y - y0
+        b, e = np.where(d < 0, alto, bajo), np.where(d < 0, pa, pb)
+        return ((np.abs(x) / a) ** e + (np.abs(d) / b) ** e) ** (1 / e)
+    a = px.max()
+    q = least_squares(lambda q: (fuera(q, px, py) - 1) * a, [cy, a, cy - py.min(), py.max() - cy, 2, 2.1], loss="cauchy", f_scale=2,
+                      bounds=([0, a * .9, 100, 100, 1.9, 1.95], [h, a * 1.05, h, h, 2.15, 2.4]), x_scale=[a, a, a, a, 1, 1]).x
+    y, x = np.mgrid[0:h, 0:w]
+    limite = fuera(q, x - cx, y)
+    dentro = limite < 1 - 3 / a
+    # Filo de fondo blanco que quedó dentro, solo arriba
+    blanco, _ = nd.label((rgb.min(2) > 232) & (np.ptp(rgb, axis=2) < 14) & (y < q[0]))
+    dentro &= ~nd.binary_dilation(np.isin(blanco, np.setdiff1d(np.unique(blanco[~dentro]), [0])), iterations=2)
+    # Un pomo puede asomar por arriba del plato
+    et, _ = nd.label((np.ptp(nd.gaussian_filter(rgb, (1, 1, 0)), axis=2) < 17) & (rgb.min(2) > 190) & ~dentro)
+    dentro |= nd.binary_opening(~np.isin(et, np.unique(np.r_[et[0], et[-1], et[:, 0], et[:, -1]])) & (y < cy - 0.25 * h) & (limite < 1.06), iterations=4)
     dentro = nd.binary_fill_holes(mayor(dentro))
     guardar(limpiar_borde(rgb, dentro), suavizar(dentro), nombre, ancho)
 
@@ -390,8 +480,10 @@ TAREAS = {
     "alita-2": lambda: alita(2),
     "alita-3": lambda: alita(3),
     "completa": lambda: fondo_blanco("fotos/Hamburguesa-completa.jpeg", "completa.webp", 1000),
-    "alitas-plato": lambda: sin_sombra("alitas-plato.jpg", "alitas-plato.webp", 1000, gris_abajo=19, oscuro=30),
+    **{"alitas-" + n: (lambda n=n: plato_redondo(f"alitas-{n}.jpg", f"alitas-{n}.webp", 1000 if n == "20" else 800)) for n in ("4", "6", "8", "10", "15", "20", "30")},
     **{"hamburguesa-" + h: (lambda h=h: sin_sombra(f"hamburguesa-{h}.jpg", f"hamburguesa-{h}.webp", 700)) for h in ("sencilla", "con-huevo", "doble")},
+    "sin-pepinillo": sin_pepinillo,  # siempre después de hamburguesa-sencilla
+    "cebolla": cebolla,
     "tomate": lambda: fondo_blanco("fotos/Tomate.jpeg", "tomate.webp", 760),
     "lechuga": lambda: fondo_blanco("fotos/Lechuga.jpeg", "lechuga.webp", 800),
     "base": lambda: fondo_blanco("fotos/pan.jpeg", "base.webp", 800, 0.52),

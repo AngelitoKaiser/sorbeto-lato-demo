@@ -102,6 +102,21 @@ El cliente envía su ticket como imagen. El código cuadrado lleva adentro el pe
 2. Mira **en la app del banco** cuánto llegó y escríbelo.
 3. Verde: coincide. Rojo: falta dinero o el ticket ya se usó.
 4. Prepara lo que dice "Pedido original", no lo que dice la imagen.
+5. Toca **Aceptar pedido**. Si todavía no llega el dinero, toca **Dejarlo en Nuevos**.
+
+## Llevar los pedidos
+
+Debajo están los pedidos según cómo van:
+
+| Estado | Qué significa | Botón |
+|---|---|---|
+| **Nuevos** | Llegó el ticket, falta revisar el pago | Revisar el pago |
+| **Por preparar** | Aceptado. En efectivo dice cuánto cobrar | Empezar a preparar |
+| **Preparando** | Está en la cocina | Entregar |
+| **Entregados** | Terminado, con el total del día | |
+
+El stock baja al aceptar. Si te equivocas, toca **Deshacer**. Si anulas un pedido que
+no se empezó a preparar, su stock vuelve solo.
 
 El panel es una muestra: no tiene clave y guarda todo solo en ese equipo.
 
