@@ -20,10 +20,14 @@
     document.body.dataset.ver = b.dataset.ir;
     botones.forEach((x) => x.setAttribute("aria-pressed", x === b));
   }));
-  // Si el navegador no deja guardar, los cambios de stock pasan por aquí
+  // Si el navegador no deja guardar, los cambios de stock y del menú pasan por aquí
+  let stock = null;
   addEventListener("message", (e) => {
-    if (!e.data?.sorbetoStock || !marcos.some((m) => m.contentWindow === e.source)) return;
-    marcos.forEach((m) => m.contentWindow !== e.source && m.contentWindow.postMessage({ sorbetoStock: e.data.sorbetoStock }, "*"));
+    if (!e.data || !marcos.some((m) => m.contentWindow === e.source)) return;
+    const { sorbetoStock, sorbetoMenu, sorbetoPide } = e.data;
+    if (sorbetoPide) return stock && e.source.postMessage({ sorbetoStock: stock }, "*");
+    if (sorbetoStock) stock = sorbetoStock;
+    if (sorbetoStock || sorbetoMenu) marcos.forEach((m) => m.contentWindow !== e.source && m.contentWindow.postMessage(sorbetoStock ? { sorbetoStock } : { sorbetoMenu }, "*"));
   });
 </script>
 </body>

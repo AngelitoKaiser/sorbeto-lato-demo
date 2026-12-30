@@ -139,6 +139,27 @@ Qué ingrediente lleva cada producto, y cuántas porciones gasta, está en
 
 Para verlo junto a la página del cliente, abre `demo.html`.
 
+## Cambiar precios y agregar productos desde el panel
+
+En `panel.html`, toca **Menú**:
+
+- **Precio:** toca el número, escribe el nuevo y listo. "Volver a $…" regresa al anterior.
+- **Agregar:** elige el grupo y toca el botón rojo. Hamburguesas y platos piden una foto
+  (mejor con fondo blanco) y qué ingredientes llevan, para que el stock baje solo.
+  Un sabor de sorbete o una bebida solo piden nombre y color.
+- **Combo de Martes Loco:** toca **Armar combo**, elige qué trae y el precio. Te dice cuánto
+  costaría suelto. Para dejar de mostrar uno, toca **Esconder**.
+- Lo que agregaste se puede **Editar** o **Quitar**. Lo que ya venía en el menú se
+  esconde con **Se acabó**, en Stock.
+
+Por ahora estos cambios se quedan en ese equipo. Los que son para siempre van en
+`datos/menu.js` y `datos/promos.js`.
+
+## Cuándo se vacía el pedido del cliente
+
+Al enviar o guardar el ticket, ese pedido termina: cuando cierra la ventana queda vacío.
+Durante 3 horas puede tocar **Ver mi último ticket** para enviarlo otra vez.
+
 ## Si algo sale mal
 
 - **El combo no aparece:** revisa que `seccion` y `opcion` estén como en la tabla,

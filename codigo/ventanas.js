@@ -135,9 +135,11 @@
 
     deshacer.hidden = !quitado;
     if (quitado) deshacer.querySelector("span").textContent = `Quitaste ${PEDIDO.completo(quitado.p)}`;
-    if (carrito.classList.contains("empacando")) { hacerTicket(); pintarEnvio(); $(".guardado").hidden = true; }
+    if (carrito.classList.contains("empacando")) { hacerTicket(); pintarEnvio(); if (!PEDIDO.salio) $(".guardado").hidden = $(".otro-pedido").hidden = true; }
     if (carrito.open) pintarLista(); // cerrado no: dibujar las fotos trabaría el vuelo
     carrito.classList.toggle("vacio", !hay);
+    ultimo.hidden = !PEDIDO.ultimo;
+    ultimo.textContent = `Ver mi último ticket (${PEDIDO.ultimo})`;
     document.querySelectorAll("[data-modo]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.modo === PEDIDO.modo));
     const { recargo, por } = LOCAL.paraLlevar, r = $(".recargo");
     r.hidden = PEDIDO.modo !== "llevar" || recargo === 0;
@@ -153,7 +155,19 @@
   }
   document.querySelectorAll("[data-modo]").forEach((b) => (b.onclick = () => (PEDIDO.modo = b.dataset.modo)));
   $(".ir-menu").onclick = () => { carrito.close(); irAMenu(); };
-  carrito.addEventListener("close", () => { quitado = null; pintar(); });
+  carrito.addEventListener("close", () => {
+    quitado = null;
+    if (PEDIDO.salio) { verEmpaque(false); PEDIDO.terminar(); } else pintar();
+  });
+  const ultimo = $(".ultimo-ticket");
+  ultimo.onclick = () => {
+    PEDIDO.recuperar();
+    verEmpaque(true);
+    funda.classList.add("cerrada");
+    carrito.classList.add("empacado");
+    $("#pedido-titulo").textContent = "Tu último ticket";
+    traerFunda(); hacerTicket(); pintarEnvio(); despedir();
+  };
 
   /* ---------- Empaque ---------- */
   const mesa = $(".mesa"), funda = $(".funda"), dentro = $(".dentro"), enviar = $(".enviar"), guardar = $(".guardar"), imagen = $(".ticket-imagen");
@@ -189,7 +203,6 @@
     $(".como-enviar").textContent = enviar.hidden ? "Guarda la imagen y adjúntala en el chat del local." : `Elige WhatsApp y luego el chat del local.${PEDIDO.chat() ? " Si no te sale el chat, usa el botón de abajo y adjunta la imagen." : ""}`;
   }
   // El ticket se dibuja antes de tocar el botón: compartir tiene que ser inmediato
-  let enviado = ""; // número del último ticket que salió
   let archivo = null, comparte = false, dibujo = 0, direccion = "", pintado = "";
   async function hacerTicket() {
     const t = PEDIDO.ticket(), este = t.numero;
@@ -248,11 +261,11 @@
     enviar.focus({ preventScroll: true });
   }
   $(".empacar").onclick = empacar;
-  $(".volver").onclick = () => verEmpaque(false);
+  $(".volver").onclick = () => { PEDIDO.reabrir(); verEmpaque(false); pintar(); };
   function sePuede() {
     // Se acabó el martes, o algo del pedido, con todo ya empacado. Si el ticket
     // ya salió no se revisa: puede que el local lo aceptara y por eso bajó
-    if (PEDIDO.fueraDeDia() || (enviado !== pintado && STOCK.falta(PEDIDO.productos).length)) {
+    if (!PEDIDO.salio && (PEDIDO.fueraDeDia() || STOCK.falta(PEDIDO.productos).length)) {
       verEmpaque(false);
       pintar();
       return false;
@@ -268,8 +281,8 @@
     if (!sePuede()) return;
     try {
       await navigator.share({ files: [archivo] });
-      enviado = pintado;
-      $(".otro-pedido").hidden = false;
+      PEDIDO.marcarEnviado();
+      despedir("Ticket enviado.");
     } catch (e) {
       if (e.name === "AbortError") return; // cerró el menú de compartir
       comparte = false;
@@ -282,13 +295,17 @@
     a.href = direccion;
     a.download = archivo.name;
     a.click();
-    enviado = pintado;
+    PEDIDO.marcarEnviado();
     if (chat) window.open(chat, "_blank", "noopener");
-    $(".guardado").hidden = false;
-    $(".guardado").textContent = "Ticket guardado. Adjúntalo en el chat del local. Si no lo encuentras, mantén presionada la imagen de abajo para guardarla.";
-    $(".otro-pedido").hidden = false;
+    despedir("Ticket guardado. Adjúntalo en el chat del local. Si no lo encuentras, mantén presionada la imagen de abajo.");
   };
-  $(".otro-pedido").onclick = () => { PEDIDO.vaciar(); verEmpaque(false); };
+  // El ticket ya salió: qué pasa con el pedido
+  function despedir(texto) {
+    $(".guardado").hidden = !texto;
+    $(".guardado").textContent = `${texto} Al cerrar, tu pedido queda vacío y este ticket se puede volver a abrir.`;
+    $(".otro-pedido").hidden = false;
+  }
+  $(".otro-pedido").onclick = () => { verEmpaque(false); if (PEDIDO.salio) PEDIDO.terminar(); else PEDIDO.vaciar(); };
 
   PEDIDO.alCambiar(pintar);
   STOCK.alCambiar(pintar);

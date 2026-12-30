@@ -79,7 +79,7 @@
       const enlace = /^https:\/\//.test(deuna.enlace) ? deuna.enlace : "";
       const qr = crear(enlace ? "a" : "div", "qr"), img = crear("img"), nombre = deuna.qr;
       img.alt = datosDeEjemplo ? "QR de ejemplo, no sirve para pagar" : "QR de DeUna del local";
-      img.src = "fotos/" + nombre;
+      img.src = rutaFoto(nombre);
       img.onerror = () => qr.remove();
       qr.append(img);
       if (datosDeEjemplo) qr.append(crear("span", "", "Ejemplo"));

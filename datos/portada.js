@@ -19,7 +19,7 @@ const PORTADA = [
     titulo: ["HAMBURGUESA"],
     seccion: "hamburguesas", opcion: "completa",
     descripcion: "Hamburguesa completa",
-    nota: "Ingredientes por confirmar",
+    nota: "Carne, queso, huevo, tocino, tomate y lechuga",
     ir: "hamburguesa", asoma: "Baja y arma tu hamburguesa",
     boton: "Agregar",
     colores: { pared: "#cf2a1e", piso: "#dc3526", titulo: "#ffc42e", texto: "#fff4dd", boton: "#ffc42e", textoBoton: "#4a0d08" },

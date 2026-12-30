@@ -14,7 +14,7 @@
   <h1>Sorbeto Lato' <span>Panel</span></h1>
   <p>Muestra: todo se guarda solo en este equipo</p>
 </header>
-<nav class="vistas" aria-label="Panel"><button type="button" data-vista="pedidos">Pedidos <b hidden></b></button><button type="button" data-vista="stock">Stock <b hidden></b></button></nav>
+<nav class="vistas" aria-label="Panel"><button type="button" data-vista="pedidos">Pedidos <b hidden></b></button><button type="button" data-vista="stock">Stock <b hidden></b></button><button type="button" data-vista="carta">Menú</button></nav>
 <main>
 <div id="pedidos">
 <section class="verificar" aria-labelledby="ver-titulo">
@@ -61,17 +61,28 @@
   <div class="partes"></div>
   <button type="button" class="vaciar">Borrar todas las cuentas</button>
 </section>
+<section id="carta" aria-labelledby="carta-titulo" hidden>
+  <h2 id="carta-titulo">Menú y precios</h2>
+  <p class="stock-ayuda">Lo que cambies aquí sale en la página. Para dejar de vender algo por hoy, usa Stock.</p>
+  <div class="grupos" role="group" aria-label="Qué quieres cambiar"></div>
+  <div class="partes"></div>
+  <button type="button" class="agregar-nuevo"></button>
+  <p class="aviso-carta" role="status"></p>
+</section>
 </main>
+<dialog class="editor" aria-labelledby="editor-titulo"><form novalidate></form></dialog>
 <script src="datos/menu.js"></script>
 <script src="datos/promos.js"></script>
 <script src="datos/local.js"></script>
-<script src="codigo/combos.js"></script>
 <script src="datos/recetas.js"></script>
+<script src="codigo/cambios.js"></script>
+<script src="codigo/combos.js"></script>
 <script src="codigo/stock.js"></script>
 <script src="codigo/pedido.js"></script>
 <script src="codigo/codigo-pedido.js"></script>
 <script src="codigo/externo/jsQR.js"></script>
 <script src="codigo/panel.js"></script>
 <script src="codigo/panel-stock.js"></script>
+<script src="codigo/panel-menu.js"></script>
 </body>
 </html>

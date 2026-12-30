@@ -31,7 +31,7 @@
   function suelta(nombre) {
     const img = crear("img");
     img.alt = ""; img.loading = "lazy"; img.decoding = "async"; img.draggable = false;
-    img.src = "fotos/" + nombre;
+    img.src = rutaFoto(nombre);
     return img;
   }
 
@@ -52,8 +52,8 @@
     cuentas.push(() => { const c = cuenta(); s.classList.toggle("hay", c > 0); n.textContent = c || ""; });
     return s;
   }
-  function tarjeta({ nombre, foto, color, forma = "", nota }) {
-    const t = crear("article", "tarjeta " + forma), marco = crear("div", "tarjeta-foto"), texto = crear("div", "tarjeta-texto");
+  function tarjeta({ nombre, foto, color, forma = "", nota, nuevo }) {
+    const t = crear("article", "tarjeta " + forma + (nuevo ? " nueva" : "")), marco = crear("div", "tarjeta-foto"), texto = crear("div", "tarjeta-texto");
     t.style.setProperty("--tarjeta", color);
     t.style.setProperty("--letra", claro(color) ? "#35130d" : "#fff3d6");
     marco.append(foto);
@@ -77,7 +77,7 @@
     for (const o of MENU[seccion].opciones) {
       const p = { seccion, opcion: o.id, ...(sabor && { sabor }) }, b = crear("button"), n = crear("i");
       const valor = crear("b", "", dinero(o.precio));
-      b.append(crear("span", "", o.nombre), valor, n);
+      b.append(crear("span", "", o.nombre || "Agregar"), valor, n);
       if (!sabor) siHay(p, (hay) => { b.setAttribute("aria-disabled", !hay); valor.textContent = hay ? dinero(o.precio) : "Se acabó"; });
       b.setAttribute("aria-label", `Agregar ${PEDIDO.completo(p)}, ${dinero(o.precio)}`);
       b.onclick = () => sumar(p, foto);
@@ -89,26 +89,32 @@
   const forma = (v, id) => (v.grande === id ? "grande" : v.ancha === id ? "ancha" : "");
   const poner = (v, id, lista) => (v.grande === id ? lista.unshift : lista.push).bind(lista);
 
+  // Una tarjeta agregada desde el panel no deja un hueco al lado
+  function emparejar(lista) {
+    const chicas = lista.filter((t) => !t.matches(".grande, .ancha")), ultima = chicas.at(-1);
+    if (chicas.length % 2 && ultima.matches(".nueva")) ultima.classList.add("ancha");
+    return lista;
+  }
   function armarOpciones(v, clave) { // hamburguesas y alitas: una tarjeta por opción
     const lista = [], alitas = clave === "alitas";
     MENU[clave].opciones.forEach((o, i) => {
       const f = forma(v, o.id), foto = suelta(o.foto);
-      const { t, texto } = tarjeta({ nombre: o.nombre, foto, forma: f, color: COLORES_TARJETA[(alitas ? [1, 2, 3, 1, 2, 1, 3][i % 7] : i + 1) % 4] });
+      const { t, texto } = tarjeta({ nuevo: o.nuevo, nombre: o.nombre, foto, forma: f, color: COLORES_TARJETA[(alitas ? [1, 2, 3, 1, 2, 1, 3][i % 7] : i + 1) % 4] });
       const p = { seccion: clave, opcion: o.id }, cuenta = () => cuantos(clave, o.id);
       const b = alitas ? boton(texto, `${PEDIDO.nombre(p)}, ${dinero(o.precio)}. Elegir aderezos`, dinero(o.precio), SIGUE, cuenta, () => { if (!STOCK.hay(p)) return avisar(STOCK.motivo(p)); irASeccion("alitas"); elegirAlitas(o.id); })
         : boton(texto, `Agregar ${PEDIDO.nombre(p)}, ${dinero(o.precio)}`, dinero(o.precio), MAS, cuenta, () => sumar(p, foto));
       siHay(p, agotar(t, b, dinero(o.precio)));
       poner(v, o.id, lista)(t);
     });
-    return lista;
+    return emparejar(lista);
   }
   function armarPapas(v) {
-    return v.secciones.map((clave, i) => {
-      const s = MENU[clave], foto = suelta(s.foto), { t, texto } = tarjeta({ nombre: s.nombre, foto, forma: forma(v, clave), color: COLORES_TARJETA[i % 4], nota: s.preciosDeEjemplo ? "Precios de ejemplo" : "" });
+    return emparejar(v.secciones.map((clave, i) => {
+      const s = MENU[clave], foto = suelta(s.foto), { t, texto } = tarjeta({ nuevo: s.nuevo, nombre: s.nombre, foto, forma: forma(v, clave), color: COLORES_TARJETA[i % 4], nota: s.preciosDeEjemplo ? "Precios de ejemplo" : "" });
       texto.append(tallas(clave, null, foto));
       siHay({ seccion: clave }, () => t.classList.toggle("agotada", !s.opciones.some((o) => STOCK.hay({ seccion: clave, opcion: o.id }))));
       return t;
-    });
+    }));
   }
   let abierta = null; // tarjeta de sorbete con los tamaños a la vista
   function abrirTarjeta(t) {

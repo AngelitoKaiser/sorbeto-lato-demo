@@ -302,7 +302,7 @@
     const img = new Image();
     img.onload = () => listo((fotos[nombre] = img));
     img.onerror = () => { console.warn("Falta la foto /fotos/" + nombre); listo(); };
-    img.src = "fotos/" + nombre;
+    img.src = rutaFoto(nombre);
   });
   const lienzoDe = (w, h, dibujar) => {
     const l = document.createElement("canvas");

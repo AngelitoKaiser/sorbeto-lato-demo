@@ -7,10 +7,8 @@ const MENU = {
     uno: "Hamburguesa",
     /* "foto" es la del menú, el pedido y los combos.
        "capas" es la receta: arma la hamburguesa por capas y baja el stock.
-       Va de abajo hacia arriba, con los nombres de datos/capas.js.
-       POR CONFIRMAR con el dueño: si la completa lleva cebolla (en su foto no se ve).
-       Cuando estén confirmadas, cambia capasConfirmadas a true. */
-    capasConfirmadas: false,
+       Va de abajo hacia arriba, con los nombres de datos/capas.js. */
+    capasConfirmadas: true,
     opciones: [
       { id: "sencilla", nombre: "Sencilla", precio: 1.50, foto: "hamburguesa-sencilla.webp",
         capas: ["base", "cebolla", "carne", "queso", "tomate", "lechuga", "tapa"] },
@@ -155,5 +153,4 @@ const MENU = {
   },
 };
 
-/* POR CONFIRMAR con el dueño: ingredientes de las hamburguesas.
-   El recargo para llevar y el WhatsApp están en datos/local.js. */
+/* El recargo para llevar y el WhatsApp están en datos/local.js. */

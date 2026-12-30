@@ -49,7 +49,7 @@ function ajustarNombre(lineas, partes, alto, hueco, W) {
           '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><ellipse cx="200" cy="160" rx="180" ry="130" fill="#fff4dd" stroke="#35130d" stroke-width="10"/><text x="200" y="175" font-family="sans-serif" font-size="34" text-anchor="middle" fill="#35130d">Falta foto</text></svg>');
       };
     }));
-    img.src = "fotos/" + nombre;
+    img.src = rutaFoto(nombre);
     return img;
   }
 

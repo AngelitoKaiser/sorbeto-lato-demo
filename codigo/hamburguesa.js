@@ -3,7 +3,7 @@
   const seccion = $(".armar"), contenido = $(".armar .contenido"), pila = $(".pila"), lista = $(".lista");
   const numero = $(".numero"), digitos = $(".numero span"), apoyo = $(".apoyo");
   const sinMovimiento = matchMedia("(prefers-reduced-motion: reduce)");
-  const { opciones, capasConfirmadas } = MENU.hamburguesas;
+  const { capasConfirmadas } = MENU.hamburguesas, opciones = MENU.hamburguesas.opciones.filter((o) => o.capas);
   const dinero = (n) => "$" + n.toFixed(2);
   const maximo = Math.max(...opciones.map((o) => o.capas.length));
 
@@ -42,7 +42,7 @@
       el.className = "capa";
       el.style.zIndex = i + 1;
       img.alt = "";
-      img.src = "fotos/" + CAPAS[id].foto;
+      img.src = rutaFoto(CAPAS[id].foto);
       img.onload = colocar;
       el.append(img);
       pila.append(el);

@@ -8,7 +8,7 @@
     if (etiqueta === "button") el.type = "button";
     return el;
   };
-  const { GRUPOS } = STOCK, TOPE = 9999;
+  const TOPE = 9999;
 
   /* ---------- Pedidos o Stock ---------- */
   const vistas = [...document.querySelectorAll("[data-vista]")];
@@ -74,17 +74,17 @@
       menos.disabled = !quedan;
     } };
   }
-  const chips = GRUPOS.map((g, i) => {
+  const chips = STOCK.GRUPOS.map((g, i) => {
     const b = crear("button", "", g.titulo);
     b.onclick = () => abrir(i);
-    $(".grupos").append(b);
+    $("#stock .grupos").append(b);
     return b;
   });
   function abrir(i) {
     abierto = i;
     chips.forEach((b, j) => b.setAttribute("aria-pressed", i === j));
     filas = [];
-    $(".partes").replaceChildren(...GRUPOS[i].partes.map((p) => {
+    $("#stock .partes").replaceChildren(...STOCK.GRUPOS[i].partes.map((p) => {
       const caja = crear("section"), lista = crear("ul");
       if (p.titulo) caja.append(crear("h3", "", p.titulo));
       if (p.nota) caja.append(crear("p", "parte-nota", p.nota));
@@ -98,7 +98,7 @@
   /* ---------- Resumen: lo que hay que mirar ya ---------- */
   function pintar(forzar) {
     filas.forEach((f) => f.pintar(forzar === true));
-    const todas = GRUPOS.flatMap((g, i) => g.partes.flatMap((p) => p.cosas.map((c) => ({ c, i, q: STOCK.quedan(c.clave) }))));
+    const todas = STOCK.GRUPOS.flatMap((g, i) => g.partes.flatMap((p) => p.cosas.map((c) => ({ c, i, q: STOCK.quedan(c.clave) }))));
     const cero = todas.filter((x) => x.q === 0), pocas = todas.filter((x) => x.q > 0 && x.q <= x.c.pocas);
     const lista = (titulo, clase, xs, texto) => {
       const caja = crear("div", clase);
@@ -115,6 +115,7 @@
     globo.setAttribute("aria-label", `${cero.length} acabados`);
   }
   STOCK.alCambiar(pintar);
+  CAMBIOS.alCambiar(() => { abrir(abierto); pintar(); });
 
   // Borrar todo pide un segundo toque
   const vaciar = $(".vaciar"), texto = vaciar.textContent;

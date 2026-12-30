@@ -5,7 +5,7 @@
 const PEDIDO = (() => {
   const dinero = (n) => "$" + n.toFixed(2);
   const LLAVE = "sorbeto-pedido";
-  let productos = [], modo = null, pago = null, sellado = null; // modo: "local" o "llevar"; pago: "efectivo", "transferencia" o "deuna"
+  let productos = [], modo = null, pago = null, sellado = null, ultimo = null; // modo: "local" o "llevar"; pago: "efectivo", "transferencia" o "deuna"
   const FORMAS = { efectivo: "efectivo", transferencia: "transferencia", deuna: "DeUna" };
   const formas = Object.keys(FORMAS).filter((f) => LOCAL.pago[f]?.activo);
   const oyentes = [];
@@ -26,13 +26,14 @@ const PEDIDO = (() => {
     return suma === parseInt(o.id, 10);
   }
 
+  const DURA = 3 * 3600e3; // cuánto vale un ticket
   try {
     const g = JSON.parse(localStorage.getItem(LLAVE));
-    if (g) { productos = g.productos.filter((p) => valido(p)); modo = g.modo; pago = formas.includes(g.pago) ? g.pago : null; sellado = g.sellado || null; }
+    if (g) { productos = g.productos.filter((p) => valido(p)); modo = g.modo; pago = formas.includes(g.pago) ? g.pago : null; sellado = g.sellado || null; ultimo = g.ultimo && Date.now() - g.ultimo.sellado?.fecha < DURA && g.ultimo.productos.every((p) => valido(p)) ? g.ultimo : null; }
   } catch { /* sin memoria guardada se empieza de cero */ }
 
   function memoria() {
-    try { localStorage.setItem(LLAVE, JSON.stringify({ productos, modo, pago, sellado })); } catch { /* modo privado */ }
+    try { localStorage.setItem(LLAVE, JSON.stringify({ productos, modo, pago, sellado, ultimo })); } catch { /* modo privado */ }
   }
   function cambio() {
     memoria();
@@ -81,15 +82,25 @@ const PEDIDO = (() => {
 
   /* Número del ticket: sin repetir letras que se confunden. Si cambia el
      pedido, cambia el número: un número es siempre el mismo pedido. */
+  const firma = () => JSON.stringify([productos, modo, pago, total()]);
   function ticket() {
-    const de = JSON.stringify([productos, modo, pago, total()]);
-    if (!sellado || sellado.de !== de || Date.now() - sellado.fecha > 3 * 3600e3) {
+    const de = firma();
+    if (!sellado || sellado.de !== de || Date.now() - sellado.fecha > DURA) {
       const LETRAS = "ABCDEFGHJKMNPQRTUVWXYZ2346789", azar = crypto.getRandomValues(new Uint32Array(5));
       sellado = { de, fecha: Date.now(), numero: [...azar].map((n) => LETRAS[n % LETRAS.length]).join("") };
       memoria();
     }
     return { numero: sellado.numero, fecha: sellado.fecha, productos, modo, pago, total: total(), recargo: recargo() };
   }
+
+  // Con el ticket enviado o guardado, ese pedido terminó: el carrito queda vacío
+  // y el ticket se puede volver a abrir por si hay que enviarlo otra vez
+  const salio = () => !!sellado?.enviado && productos.length > 0 && sellado.de === firma();
+  function terminar() {
+    ultimo = { productos, modo, pago, sellado };
+    productos = []; modo = pago = sellado = null;
+  }
+  if (salio()) { terminar(); memoria(); } // se fue a WhatsApp y la página se cargó de nuevo
 
   // Los combos solo se piden los martes, aunque se hayan agregado ese día
   const fueraDeDia = () => !COMBOS.esHoy() && productos.some((p) => p.seccion === "combo");
@@ -115,6 +126,12 @@ const PEDIDO = (() => {
     },
     poner(p, cantidad) { p.cantidad = cantidad; if (cantidad < 1) productos = productos.filter((x) => x !== p); cambio(); },
     devolver(p, lugar) { p.cantidad = 1; productos.splice(lugar, 0, p); cambio(); },
+    get salio() { return salio(); },
+    marcarEnviado() { sellado.enviado = true; memoria(); },
+    reabrir() { if (sellado) sellado.enviado = false; memoria(); },
+    terminar() { terminar(); cambio(); },
+    get ultimo() { return ultimo?.sellado.numero || ""; },
+    recuperar() { ({ productos, modo, pago, sellado } = ultimo); ultimo = null; cambio(); },
     vaciar() { productos = []; modo = pago = sellado = null; cambio(); },
   };
 })();
@@ -126,7 +143,7 @@ function fotoSuelta(nombre) {
     const img = new Image();
     img.onload = () => listo(img);
     img.onerror = () => listo(null);
-    img.src = "fotos/" + nombre;
+    img.src = rutaFoto(nombre);
   }));
 }
 // turno: promesa que hay que esperar antes de dibujar; lado: en píxeles

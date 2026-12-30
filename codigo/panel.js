@@ -126,10 +126,8 @@
     juzgar();
     $(".revision").scrollIntoView({ block: "start" });
   }
-  // "5", "5.00", "5,00" o "$5"
-  const leerMonto = (t) => { const s = t.trim().replace(/^\$\s*/, "").replace(",", "."); return /^\d+(\.\d{1,2})?$|^\.\d{1,2}$/.test(s) ? +s : null; };
   function juzgar() {
-    const { debe, pago, repetido } = actual, caja = $(".veredicto"), llego = leerMonto(campo.value), resta = llego === null ? 0 : Math.round((debe - llego) * 100) / 100;
+    const { debe, pago, repetido } = actual, caja = $(".veredicto"), llego = CAMBIOS.monto(campo.value), resta = llego === null ? 0 : Math.round((debe - llego) * 100) / 100;
     let clase = "", titulo, detalle;
     if (repetido) [clase, titulo, detalle] = ["mal", repetido === "anulado" ? "Ticket anulado" : "Ticket repetido", repetido === "anulado" ? "Ya no vale" : "Ya se había aceptado"];
     else if (pago === "efectivo") [clase, titulo, detalle] = ["bien", `Cobra ${dinero(debe)}`, "Paga en efectivo"];

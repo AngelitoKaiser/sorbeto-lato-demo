@@ -2,8 +2,8 @@
    Si un ingrediente se acaba, deja de venderse todo lo que lo lleva,
    también dentro de los combos.
 
-   POR CONFIRMAR con el dueño: salen de los nombres y las fotos del menú,
-   y cuántas porciones gasta cada tamaño (por ahora, 1 todos). */
+   Las hamburguesas ya están confirmadas (sus capas, en datos/menu.js).
+   POR CONFIRMAR con el dueño: cuántas porciones gasta cada tamaño (por ahora, 1 todos). */
 const INGREDIENTES = [
   { id: "papas",     nombre: "Papas" },
   { id: "huevo",     nombre: "Huevo" },

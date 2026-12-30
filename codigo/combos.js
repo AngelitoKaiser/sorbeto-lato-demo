@@ -10,7 +10,7 @@ const COMBOS = (() => {
   }
   const opcion = (p) => MENU[p.seccion]?.opciones?.find((o) => o.id === String(p.opcion));
   // Un combo mal escrito no rompe la página: se avisa en la consola y no aparece
-  const lista = promos.combos.filter((c, i, todos) => {
+  const revisar = () => promos.combos.filter((c, i, todos) => {
     if (!c.activo) return false;
     const malo = !c.productos?.length ? "no tiene productos"
       : !(c.precio > 0) ? "le falta el precio"
@@ -19,6 +19,8 @@ const COMBOS = (() => {
     if (malo) console.error(`datos/promos.js: el combo "${c.nombre}" ${malo}`);
     return !malo;
   });
+  const lista = revisar();
+  CAMBIOS.alCambiar(() => lista.splice(0, Infinity, ...revisar()));
   const productoDe = (c, u) => c.productos.find((p) => p.seccion === u.seccion && String(p.opcion) === u.opcion);
   return {
     lista,

@@ -298,7 +298,7 @@
 
   /* ---------- Fotos y bebidas pintadas ---------- */
   const fotos = {};
-  function ruta(nombre) { return "fotos/" + nombre; }
+  function ruta(nombre) { return rutaFoto(nombre); }
   const cargas = {};
   const cargar = (nombre) => (cargas[nombre] ||= new Promise((listo) => {
     const img = new Image();
