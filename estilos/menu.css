@@ -107,3 +107,13 @@
 }
 @media (hover: hover) { .tarjeta:hover .tarjeta-foto > * { transform: scale(1.04); } }
 @media (prefers-reduced-motion: reduce) { .tarjeta-foto > *, .pestanas canvas, .barra .ticket, .menu { transition: none; } }
+
+/* ---------- Se acabó ---------- */
+.agotada .tarjeta-foto > * { filter: grayscale(1); opacity: .45; }
+.agotada .signo { visibility: hidden; }
+.tallas button[aria-disabled=true] { background: none; color: inherit; box-shadow: inset 0 0 0 1.5px currentColor; }
+.tallas button[aria-disabled=true] span { text-decoration: line-through; }
+.agregar-hamburguesa[aria-disabled=true], .agregar-sorbete[aria-disabled=true], .martes-pedir[aria-disabled=true] { opacity: .7; }
+.acabado > canvas, .acabado > i { filter: grayscale(1); opacity: .4; }
+.sabores .acabado, .chips .acabado { text-decoration: line-through; }
+.botella.acabado .cuenta { visibility: hidden; }

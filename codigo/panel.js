@@ -66,6 +66,7 @@
   /* ---------- Revisar ---------- */
   const campo = $(".monto input");
   function mostrar(p) {
+    $(".hecho").hidden = true;
     const subtotal = p.productos.reduce((t, x) => t + PEDIDO.precio(x) * x.cantidad, 0), { recargo: r, por } = LOCAL.paraLlevar;
     const unidades = p.productos.reduce((t, x) => t + x.cantidad, 0), recargo = p.modo === "llevar" && r ? r * (por === "producto" ? unidades : 1) : 0;
     actual = { ...p, debe: subtotal + recargo, recargo };
@@ -88,10 +89,11 @@
     const avisos = [], antes = aceptados.find((a) => a.numero === p.numero);
     if (antes) avisos.push(["grave", `No lo prepares otra vez: este ticket ya se aceptó el ${fecha(antes.aceptado)}`]);
     if (Math.abs(p.total - actual.debe) > 0.004) avisos.push(["grave", `El ticket decía ${dinero(p.total)} y con el menú de hoy son ${dinero(actual.debe)}. Cambió un precio o alteraron el código.`]);
-    if (p.productos.some((x) => x.seccion === "combo") && !esMartes(p.fecha) && MARTES.probarHoy !== true) avisos.push(["grave", "Trae un combo de Martes Loco, pero no se pidió un martes."]);
+    if (p.productos.some((x) => x.seccion === "combo") && !esMartes(p.fecha) && !(typeof MARTES !== "undefined" && MARTES.probarHoy === true)) avisos.push(["grave", "Trae un combo de Martes Loco, pero no se pidió un martes."]);
     if (p.fecha > Date.now() + 6e5) avisos.push(["grave", "La hora del ticket está adelantada."]);
     else if (dia(p.fecha) !== dia(Date.now())) avisos.push(["", `No es de hoy: se hizo el ${fecha(p.fecha)}`]);
     if (p.modo === "llevar" && r === null) avisos.push(["", "El recargo para llevar está por confirmar: no está en el total."]);
+    if (!antes) for (const f of STOCK.falta(p.productos)) avisos.push(["grave", `${STOCK.enPalabras(f)}${f.quedan > 0 ? ` y pide ${f.pide}` : ""}. Avísale al cliente antes de aceptar.`]);
     $(".alertas").replaceChildren(...avisos.map(([c, t]) => crear("li", c, t)));
     actual.repetido = !!antes;
     juzgar();
@@ -119,12 +121,24 @@
   $(".aceptar").onclick = () => {
     if (!actual) return;
     const { numero, debe, pago, llego, productos, modo } = actual;
-    aceptados.unshift({ numero, total: debe, pago, llego, modo, que: productos.map((p) => `${p.cantidad} x ${PEDIDO.nombre(p)}`).join(", "), aceptado: Date.now() });
+    aceptados.unshift({ numero, total: debe, pago, llego, modo, que: productos.map((p) => `${p.cantidad} x ${PEDIDO.nombre(p)}`).join(", "), aceptado: Date.now(), bajo: STOCK.bajar(productos) });
     actual = null;
-    guardar(); pintar();
+    guardar(); pintar(); contarHecho(aceptados[0]);
     $(".revision").hidden = true;
-    $(".aceptados").scrollIntoView({ block: "nearest" });
+    $(".hecho").scrollIntoView({ block: "center" });
   };
+  // Qué bajó del stock con el pedido recién aceptado
+  function contarHecho(a) {
+    const bajo = Object.entries(a.bajo), caja = $(".hecho"), quedo = bajo.map(([k]) => `${STOCK.cosa(k).nombre}: ${STOCK.quedan(k) ? `quedan ${STOCK.quedan(k)}` : "se acabó"}`);
+    caja.hidden = false;
+    caja.querySelector("span").textContent = `Pedido ${a.numero} aceptado. ${quedo.join(". ") || "No bajó stock: nada de esto se está contando"}.`;
+    caja.querySelector("button").onclick = () => {
+      aceptados = aceptados.filter((x) => x !== a);
+      STOCK.devolver(a.bajo);
+      caja.hidden = true;
+      guardar(); pintar();
+    };
+  }
 
   /* ---------- Aceptados ---------- */
   function pintar() {

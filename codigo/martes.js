@@ -291,7 +291,9 @@
   function escribir() {
     const c = combos[actual], normal = COMBOS.normal(c);
     puntos.forEach((p, i) => p.setAttribute("aria-current", i === actual));
-    $(".martes-pedir").textContent = `Pedir ${c.nombre} · ${dinero(c.precio)}`;
+    const hay = STOCK.hay({ seccion: "combo", opcion: c.nombre });
+    $(".martes-pedir").textContent = hay ? `Pedir ${c.nombre} · ${dinero(c.precio)}` : `Se acabó ${c.nombre}`;
+    $(".martes-pedir").setAttribute("aria-disabled", !hay);
     $(".martes-texto").textContent = `Combo ${c.nombre}: ${c.productos.map((p) => `${p.cantidad > 1 ? p.cantidad + " x " : ""}${COMBOS.nombreDe(c, { ...p, opcion: String(p.opcion) })}`).join(", ")}. ${normal > c.precio ? `Precio normal ${dinero(normal)}, ` : ""}Martes Loco ${dinero(c.precio)}`;
   }
   function vestir() {
@@ -382,10 +384,12 @@
     fila.setAttribute("role", "group");
     fila.setAttribute("aria-label", `Sabores: ${titulo}`);
     sabores.filter((s) => s.activo).forEach((s) => {
-      const b = crear("button"), bola = crear("i");
+      const hay = STOCK.hay({ seccion: u.seccion, sabor: s.nombre }), b = crear("button", hay ? "" : "acabado"), bola = crear("i");
       bola.style.background = colorDeBola(s);
       b.append(bola, crear("span", "", s.nombre));
+      b.setAttribute("aria-disabled", !hay);
       b.onclick = () => {
+        if (!hay && !elegidos.some(([x]) => x === s.nombre)) return avisar(`Se acabó: ${s.nombre}`);
         if (elegidos.some(([x]) => x === s.nombre)) elegidos = elegidos.filter(([x]) => x !== s.nombre);
         else elegidos = [...elegidos.slice(0, limite - 1), [s.nombre, 0]]; // ya completo: cambia el último
         partes();
@@ -430,12 +434,14 @@
         fila.setAttribute("role", "group");
         fila.setAttribute("aria-label", g.firstChild.textContent);
         sabores.filter((s) => s.activo).forEach((s) => {
-          const b = crear("button", u.seccion === "gaseosa" ? "botella" : "");
+          const hay = STOCK.hay({ ...u, sabor: s.nombre }), b = crear("button", (u.seccion === "gaseosa" ? "botella" : "") + (hay ? "" : " acabado"));
           if (u.seccion === "gaseosa") b.append(miniatura({ ...u, sabor: s.nombre }));
           else { const bola = crear("i"); bola.style.background = colorDeBola(s); b.append(bola); }
-          b.append(crear("span", "", s.nombre));
+          b.append(crear("span", "", hay || u.seccion !== "gaseosa" ? s.nombre : "Se acabó"));
           b.setAttribute("aria-pressed", u.sabor === s.nombre);
+          b.setAttribute("aria-disabled", !hay);
           b.onclick = () => {
+            if (!hay) return avisar(`Se acabó: ${s.nombre}`);
             const primera = !u.sabor;
             u.sabor = s.nombre;
             [...fila.children].forEach((x) => x.setAttribute("aria-pressed", x === b));
@@ -454,12 +460,14 @@
   $(".martes-pedir").onclick = () => {
     if (!COMBOS.esHoy()) return tic();
     const combo = combos[actual];
+    if (!STOCK.hay({ seccion: "combo", opcion: combo.nombre })) return avisar(`Hoy ya no queda para el combo ${combo.nombre}`);
     if (borrador?.combo !== combo) borrador = { combo, unidades: COMBOS.unidades(combo) };
     if (borrador.unidades.some((u) => u.seccion === "alitas" || MENU[u.seccion].sabores)) return abrir();
     sumar();
   };
   function sumar() {
     const p = { seccion: "combo", opcion: borrador.combo.nombre, elegidos: borrador.unidades }, lado = Math.min(W * 0.6, 260);
+    if (!alcanza(p)) return;
     borrador = null;
     if (dialogo.open) dialogo.close();
     agregarAlPedido(p, miniatura(p), { left: innerWidth / 2 - lado / 2, top: innerHeight * 0.42 - lado / 2, width: lado, height: lado });
@@ -467,6 +475,7 @@
   agregar.onclick = () => (borrador.unidades.some(faltaElegir) ? irAlQueFalta() : COMBOS.esHoy() ? sumar() : tic());
 
   /* ---------- Inicio ---------- */
+  STOCK.alCambiar(() => { escribir(); if (dialogo.open && borrador) armar(); });
   verDia();
   mostrar();
   tic();

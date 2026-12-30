@@ -12,9 +12,12 @@
 <body>
 <header class="cabeza">
   <h1>Sorbeto Lato' <span>Panel</span></h1>
-  <p>Muestra: lo que aceptes se guarda solo en este equipo</p>
+  <p>Muestra: todo se guarda solo en este equipo</p>
 </header>
+<nav class="vistas" aria-label="Panel"><button type="button" data-vista="pedidos">Pedidos</button><button type="button" data-vista="stock">Stock <b hidden></b></button></nav>
 <main>
+<div id="pedidos">
+<p class="hecho" role="status" hidden><span></span><button type="button">Deshacer</button></p>
 <section class="verificar" aria-labelledby="ver-titulo">
   <h2 id="ver-titulo">Verificar pedido</h2>
   <label class="subir">
@@ -48,14 +51,25 @@
   <p class="ninguno">Aquí quedan los que aceptes. Si un ticket llega dos veces, el panel te avisa.</p>
   <ul></ul>
 </section>
+</div>
+<section id="stock" aria-labelledby="stock-titulo" hidden>
+  <h2 id="stock-titulo">¿Qué hay hoy?</h2>
+  <p class="stock-ayuda">Escribe cuántas porciones preparaste. Bajan solas con cada pedido que aceptes. Si algo se termina antes, toca “Se acabó”.</p>
+  <div class="resumen"></div>
+  <div class="grupos" role="group" aria-label="Qué quieres contar"></div>
+  <div class="partes"></div>
+  <button type="button" class="vaciar">Borrar todas las cuentas</button>
+</section>
 </main>
 <script src="datos/menu.js"></script>
 <script src="datos/promos.js"></script>
 <script src="datos/local.js"></script>
 <script src="codigo/combos.js"></script>
+<script src="codigo/stock.js"></script>
 <script src="codigo/pedido.js"></script>
 <script src="codigo/codigo-pedido.js"></script>
 <script src="codigo/externo/jsQR.js"></script>
 <script src="codigo/panel.js"></script>
+<script src="codigo/panel-stock.js"></script>
 </body>
 </html>

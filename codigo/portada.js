@@ -149,7 +149,8 @@ function ajustarNombre(lineas, partes, alto, hueco, W) {
     const a = $(".asoma");
     a.href = "#" + (c.ir || "menu");
     a.querySelector("span").textContent = c.ir ? c.asoma : "Ver el menú completo";
-    a.onclick = c.ir ? null : (e) => { e.preventDefault(); irAMenu(); };
+    // Sin cambiar la dirección: dentro de demo.html un enlace interno recarga la página
+    a.onclick = (e) => { e.preventDefault(); if (c.ir) document.getElementById(c.ir).scrollIntoView(); else irAMenu(); };
   }
   // Los textos de la barra se oscurecen al salir de la portada
   const tenirBarra = () => $(".barra").classList.toggle("sobre-claro", scrollY > $(".asoma").offsetTop - 40);
@@ -193,7 +194,7 @@ function ajustarNombre(lineas, partes, alto, hueco, W) {
     $(".precio").textContent = c.precio;
     $(".descripcion").textContent = c.descripcion;
     $(".nota").textContent = c.nota;
-    textoBoton.textContent = c.boton;
+    textoBoton.textContent = !c.seccion || c.botonBaja || STOCK.hay(c) ? c.boton : "Se acabó";
     const v = { pared: c.colores.pared, piso: c.colores.piso, texto: c.colores.texto, boton: c.colores.boton, "texto-boton": c.colores.textoBoton };
     for (const k in v) raiz.style.setProperty("--" + k, v[k]);
     $("meta[name=theme-color]").content = c.colores.pared;
@@ -325,6 +326,8 @@ function ajustarNombre(lineas, partes, alto, hueco, W) {
     });
     if (cuartos[visto] === c) escribir(visto);
   };
+
+  STOCK.alCambiar(() => escribir(visto));
 
   /* ---------- A. Entrada ---------- */
   function preparar() {

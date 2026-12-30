@@ -46,7 +46,14 @@
       botonPedido.animate([{ transform: "none" }, { transform: "scale(1.2)" }, { transform: "scale(.94)" }, { transform: "none" }], { duration: 320 });
     };
   }
+  // ¿Alcanza para uno más, contando lo que ya está en el pedido? Si no, avisa
+  window.alcanza = (producto) => {
+    const f = STOCK.sinLugar(producto, PEDIDO.productos);
+    if (f) avisar(STOCK.enPalabras(f));
+    return !f;
+  };
   window.agregarAlPedido = (producto, que, donde) => {
+    if (!alcanza(producto)) return;
     if (!PEDIDO.agregar(producto)) return avisar("Ese producto ya no está disponible");
     volar(que, donde);
     avisar(`Agregado: ${PEDIDO.nombre(producto)}`);
@@ -65,11 +72,15 @@
         n.setAttribute("aria-hidden", "true");
         b.setAttribute("aria-label", `Agregar ${PEDIDO.completo(p)}, ${dinero(o.precio)}`);
         b.append(miniatura(p), crear("span", "", s.nombre), n);
-        b.onclick = () => PEDIDO.agregar(p);
+        b.onclick = () => alcanza(p) && PEDIDO.agregar(p);
         cuentas.push(() => {
           const c = PEDIDO.productos.find((x) => PEDIDO.huella(x) === PEDIDO.huella(p))?.cantidad || 0;
           n.classList.toggle("hay", c > 0);
           n.textContent = c || "+";
+          const hay = STOCK.hay(p);
+          b.classList.toggle("acabado", !hay);
+          b.setAttribute("aria-disabled", !hay);
+          b.querySelector("span").textContent = hay ? s.nombre : "Se acabó";
         });
         fila.append(b);
       }
@@ -101,7 +112,7 @@
         const b = crear("button", "", signo);
         b.setAttribute("aria-label", `${etiqueta} ${PEDIDO.completo(p)}`);
         b.dataset.foco = clave + signo;
-        b.onclick = () => { cambiarCantidad(p, n()); enfocar(clave + signo); };
+        b.onclick = () => { if (signo === "+" && !alcanza({ ...p, cantidad: 1 })) return; cambiarCantidad(p, n()); enfocar(clave + signo); };
         return b;
       };
       pasos.append(boton("−", "Quitar", () => p.cantidad - 1), crear("output", "", p.cantidad), boton("+", "Agregar", () => p.cantidad + 1));
@@ -134,8 +145,11 @@
     $(".pedido-total b").textContent = dinero(PEDIDO.total());
     const tarde = PEDIDO.fueraDeDia();
     $(".solo-martes").hidden = !tarde;
-    $(".empacar").setAttribute("aria-disabled", tarde || !PEDIDO.modo);
-    $(".empacar").textContent = tarde ? "Quita el combo para seguir" : PEDIDO.modo ? "Empacar pedido" : "Elige: ¿aquí o para llevar?";
+    const faltan = STOCK.falta(PEDIDO.productos);
+    $(".sin-stock").hidden = !faltan.length;
+    $(".sin-stock").textContent = faltan.map(STOCK.enPalabras).join(". ") + ". Quítalo o baja la cantidad para seguir.";
+    $(".empacar").setAttribute("aria-disabled", tarde || faltan.length > 0 || !PEDIDO.modo);
+    $(".empacar").textContent = tarde ? "Quita el combo para seguir" : faltan.length ? "Cambia lo que se acabó" : PEDIDO.modo ? "Empacar pedido" : "Elige: ¿aquí o para llevar?";
   }
   document.querySelectorAll("[data-modo]").forEach((b) => (b.onclick = () => (PEDIDO.modo = b.dataset.modo)));
   $(".ir-menu").onclick = () => { carrito.close(); irAMenu(); };
@@ -175,6 +189,7 @@
     $(".como-enviar").textContent = enviar.hidden ? "Guarda la imagen y adjúntala en el chat del local." : `Elige WhatsApp y luego el chat del local.${PEDIDO.chat() ? " Si no te sale el chat, usa el botón de abajo y adjunta la imagen." : ""}`;
   }
   // El ticket se dibuja antes de tocar el botón: compartir tiene que ser inmediato
+  let enviado = ""; // número del último ticket que salió
   let archivo = null, comparte = false, dibujo = 0, direccion = "", pintado = "";
   async function hacerTicket() {
     const t = PEDIDO.ticket(), este = t.numero;
@@ -194,7 +209,7 @@
     $(que).animate([{ transform: "none" }, { transform: "translateX(-6px)" }, { transform: "translateX(6px)" }, { transform: "none" }], { duration: sinMovimiento.matches ? 0 : 220 });
   }
   async function empacar() {
-    const falta = PEDIDO.fueraDeDia() ? ".solo-martes" : !PEDIDO.modo && ".modos";
+    const falta = PEDIDO.fueraDeDia() ? ".solo-martes" : STOCK.falta(PEDIDO.productos).length ? ".sin-stock" : !PEDIDO.modo && ".modos";
     if (falta) {
       pintar();
       return sacudir(falta);
@@ -235,7 +250,9 @@
   $(".empacar").onclick = empacar;
   $(".volver").onclick = () => verEmpaque(false);
   function sePuede() {
-    if (PEDIDO.fueraDeDia()) { // se acabó el martes con el pedido ya empacado
+    // Se acabó el martes, o algo del pedido, con todo ya empacado. Si el ticket
+    // ya salió no se revisa: puede que el local lo aceptara y por eso bajó
+    if (PEDIDO.fueraDeDia() || (enviado !== pintado && STOCK.falta(PEDIDO.productos).length)) {
       verEmpaque(false);
       pintar();
       return false;
@@ -251,6 +268,7 @@
     if (!sePuede()) return;
     try {
       await navigator.share({ files: [archivo] });
+      enviado = pintado;
       $(".otro-pedido").hidden = false;
     } catch (e) {
       if (e.name === "AbortError") return; // cerró el menú de compartir
@@ -264,6 +282,7 @@
     a.href = direccion;
     a.download = archivo.name;
     a.click();
+    enviado = pintado;
     if (chat) window.open(chat, "_blank", "noopener");
     $(".guardado").hidden = false;
     $(".guardado").textContent = "Ticket guardado. Adjúntalo en el chat del local. Si no lo encuentras, mantén presionada la imagen de abajo para guardarla.";
@@ -272,5 +291,6 @@
   $(".otro-pedido").onclick = () => { PEDIDO.vaciar(); verEmpaque(false); };
 
   PEDIDO.alCambiar(pintar);
+  STOCK.alCambiar(pintar);
   pintar();
 })();

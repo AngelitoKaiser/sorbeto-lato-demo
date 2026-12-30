@@ -37,4 +37,7 @@ El queso y la tapa del pan se sacaron de la foto de la hamburguesa sencilla.
 
 - `codigo/ticket.js` dibuja el ticket y `codigo/codigo-pedido.js` escribe y lee el QR con el pedido.
 - `panel.html` verifica un ticket: recalcula con los precios de `datos/menu.js` y compara con lo que llegó.
+- `codigo/stock.js` guarda porciones y lo que se acabó; lo usan la página y el panel (`codigo/panel-stock.js`).
+  Se guarda en el navegador: para compartirlo entre equipos hace falta una base de datos.
+- `demo.html` muestra la página del cliente y el panel juntos.
 - `codigo/externo/`: qrcode-generator 1.4.4 (MIT) para crear el QR y jsQR 1.4.0 (Apache-2.0) para leerlo; jsQR solo se carga en el panel.

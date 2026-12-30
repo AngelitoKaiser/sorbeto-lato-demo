@@ -1,0 +1,18 @@
+@font-face { font-family: Bricolage; src: url(../fuentes/bricolage-700.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; }
+body { display: grid; grid-template: auto 1fr / 1fr; background: #35130d; color: #fff3d6; }
+nav { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: calc(env(safe-area-inset-top) + 6px) 8px 6px; }
+button { min-height: 44px; padding: 0 6px; border: 0; border-radius: 12px; background: none; color: inherit; font: 700 15px/1.2 Bricolage, system-ui, sans-serif; cursor: pointer; }
+[aria-pressed=true] { background: #ffc42e; color: #35130d; }
+:focus-visible { outline: 3px solid #fff3d6; outline-offset: -3px; }
+/* Las dos siguen vivas; la que no toca queda escondida */
+iframe { grid-area: 2 / 1; width: 100%; height: 100%; border: 0; background: #fff6df; visibility: hidden; }
+[data-ver=cliente] .cliente, [data-ver=panel] .panel { visibility: visible; }
+/* En la computadora, lado a lado */
+@media (min-width: 900px) {
+  body { grid-template: 1fr / 420px 1fr; gap: 10px; padding: 10px; }
+  nav { display: none; }
+  iframe { grid-area: 1 / 2; visibility: visible; border-radius: 16px; }
+  .cliente { grid-area: 1 / 1; }
+}

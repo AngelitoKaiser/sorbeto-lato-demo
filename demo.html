@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<meta name="theme-color" content="#35130d">
+<title>Demo — Sorbeto Lato'</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="estilos/demo.css">
+</head>
+<body data-ver="cliente">
+<!-- La página del cliente y el panel juntos, para enseñar cómo se conectan -->
+<nav aria-label="Qué ver"><button type="button" data-ir="cliente" aria-pressed="true">Lo que ve el cliente</button><button type="button" data-ir="panel" aria-pressed="false">Panel del local</button></nav>
+<iframe class="cliente" title="Página del cliente" src="index.html" allow="web-share; clipboard-write"></iframe>
+<iframe class="panel" title="Panel del local" src="panel.html"></iframe>
+<script>
+  const botones = [...document.querySelectorAll("nav button")], marcos = [...document.querySelectorAll("iframe")];
+  botones.forEach((b) => (b.onclick = () => {
+    document.body.dataset.ver = b.dataset.ir;
+    botones.forEach((x) => x.setAttribute("aria-pressed", x === b));
+  }));
+  // Si el navegador no deja guardar, los cambios de stock pasan por aquí
+  addEventListener("message", (e) => {
+    if (!e.data?.sorbetoStock || !marcos.some((m) => m.contentWindow === e.source)) return;
+    marcos.forEach((m) => m.contentWindow !== e.source && m.contentWindow.postMessage({ sorbetoStock: e.data.sorbetoStock }, "*"));
+  });
+</script>
+</body>
+</html>

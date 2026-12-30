@@ -60,3 +60,49 @@ figure img { display: block; width: 100%; max-width: 360px; margin: 0 auto; bord
 .aceptados span { display: block; font-size: 15px; line-height: 1.35; color: #6d3d2c; }
 .aceptados b { font-variant-numeric: tabular-nums; }
 @media (min-width: 760px) { .lado { grid-template-columns: 1.2fr 1fr; align-items: start; } }
+
+/* ---------- Pedidos o Stock ---------- */
+.vistas { position: sticky; top: 0; z-index: 2; display: grid; grid-template-columns: 1fr 1fr; background: #35130d; color: #fff3d6; }
+.vistas button { min-height: 52px; border: 0; border-bottom: 4px solid transparent; background: none; font-size: 18px; font-weight: 700; cursor: pointer; }
+.vistas [aria-pressed=true] { border-color: #ffc42e; color: #ffc42e; }
+.vistas button:focus-visible { outline-color: #ffc42e; outline-offset: -4px; }
+.vistas b { display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 6px; margin-left: 4px; border-radius: 12px; background: #cf2a1e; color: #fff; font-size: 14px; line-height: 1; }
+.hecho { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; padding: 10px 6px 10px 16px; border-radius: 14px; background: #126b38; color: #fff; line-height: 1.35; }
+.hecho button { flex: none; min-height: 44px; padding: 0 12px; border: 0; background: none; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.hecho button:focus-visible { outline-color: #fff; }
+
+/* ---------- Stock ---------- */
+.stock-ayuda { max-width: 62ch; margin-bottom: 16px; }
+.resumen { display: grid; gap: 10px; margin-bottom: 18px; }
+.resumen:empty { display: none; }
+.resumen > div { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 12px 14px; border-radius: 16px; background: #ffe7a6; }
+.resumen > .cero { background: #ffd2c9; }
+.resumen h3 { width: 100%; font-size: 17px; }
+.resumen button { min-height: 44px; padding: 0 12px; border: 0; border-radius: 12px; background: #fff; font-size: 15px; text-align: left; cursor: pointer; }
+.grupos { display: flex; gap: 6px; margin: 0 -16px; padding: 4px 16px 10px; overflow-x: auto; scrollbar-width: none; scroll-margin-top: 60px; }
+.grupos::-webkit-scrollbar { display: none; }
+.grupos button { flex: none; min-height: 46px; padding: 0 15px; border: 0; border-radius: 12px; background: #f3dcae; font-weight: 700; cursor: pointer; scroll-margin: 60px 16px; }
+.grupos [aria-pressed=true] { background: #35130d; color: #fff3d6; }
+.partes { display: grid; gap: 26px; padding-top: 8px; }
+.partes h3 { font: 400 24px/1.2 Anton, Impact, sans-serif; }
+.parte-nota { font-size: 15px; color: #6d3d2c; }
+.partes li { display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid rgb(53 19 13 / .16); }
+.que { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.que b { font-size: 19px; line-height: 1.2; }
+.que span { font-size: 15px; color: #6d3d2c; }
+.que .pocas { padding: 1px 8px; border-radius: 8px; background: #ffc42e; color: #35130d; font-weight: 700; }
+.acabada .que b { text-decoration: line-through; }
+.marca { display: grid; grid-template-columns: 1fr 1.3fr; max-width: 230px; border-radius: 12px; background: #f3dcae; }
+.marca button { min-height: 46px; padding: 0 8px; border: 0; border-radius: 12px; background: none; font-size: 16px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.marca .si[aria-pressed=true] { background: #126b38; color: #fff; }
+.marca .no[aria-pressed=true] { background: #b8150b; color: #fff; }
+.cuenta { display: flex; gap: 4px; }
+.cuenta button { width: 44px; height: 46px; padding: 0; border: 0; border-radius: 12px; background: #f3dcae; font-size: 24px; font-weight: 700; line-height: 1; cursor: pointer; }
+.cuenta button:disabled { opacity: .4; cursor: default; }
+.cuenta input { width: 58px; height: 46px; padding: 0; border: 2px solid #35130d; border-radius: 12px; background: #fff; text-align: center; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.vaciar { min-height: 48px; margin-top: 26px; padding: 0 16px; border: 2px solid #35130d; border-radius: 14px; background: none; font-weight: 700; cursor: pointer; }
+.vaciar.seguro { border-color: #b8150b; background: #b8150b; color: #fff; }
+@media (min-width: 760px) {
+  .partes li { grid-template-columns: 1fr 230px auto; }
+  .que { grid-column: auto; }
+}

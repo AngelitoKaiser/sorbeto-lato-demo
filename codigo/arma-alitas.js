@@ -30,7 +30,9 @@
   const faltan = () => alitas.filter((a) => a.salsa === null).length;
   const paso = () => (total >= DESDE_GRUPOS && deCinco ? 5 : 1);
 
+  const quedaSalsa = (k) => STOCK.quedan("aderezos/" + aderezos[k].nombre) > 0;
   function sumar(k, n) {
+    if (!quedaSalsa(k)) return 0;
     const libres = alitas.filter((a) => a.salsa === null).sort((a, b) => a.lugar - b.lugar).slice(0, n);
     libres.forEach((a) => { a.salsa = k; pomos[k].cola.push(a); });
     ultimo = k;
@@ -96,7 +98,10 @@
       p.menos.textContent = de > 1 ? "−" + de : "−";
       p.mas.setAttribute("aria-label", `Bañar ${de} con ${a.nombre}`);
       p.menos.setAttribute("aria-label", `Quitar ${de} de ${a.nombre}`);
-      p.mas.setAttribute("aria-disabled", f === 0);
+      const si = quedaSalsa(k);
+      p.mas.setAttribute("aria-disabled", f === 0 || !si);
+      p.caja.classList.toggle("acabado", !si);
+      p.nombre.textContent = si ? a.corto : "Se acabó";
       p.menos.setAttribute("aria-disabled", n === 0);
     });
     if (alitas.some((a) => a.salsa === null || a.capa !== a.salsa)) terminar(false); // aún hay salsa por caer
@@ -115,8 +120,9 @@
   let paraCombo = null;
   function terminar(si) {
     completo = si;
-    botonAgregar.setAttribute("aria-disabled", !si);
-    botonAgregar.textContent = si && paraCombo ? "Listo, volver a mi combo" : si ? `Agregar ${total} alitas · ${dinero(opcion.precio)}` : "Baña todas para agregar";
+    const alcanzan = paraCombo || STOCK.quedan("alitas") >= total;
+    botonAgregar.setAttribute("aria-disabled", !si || !alcanzan);
+    botonAgregar.textContent = !alcanzan ? (STOCK.quedan("alitas") > 0 ? `Solo quedan ${STOCK.quedan("alitas")} alitas` : "Se acabaron las alitas") : si && paraCombo ? "Listo, volver a mi combo" : si ? `Agregar ${total} alitas · ${dinero(opcion.precio)}` : "Baña todas para agregar";
   }
 
   let precio = 0, cuadroPrecio = 0, metaPrecio = null;
@@ -169,13 +175,13 @@
     caja.style.setProperty("--salsa", a.color);
     caja.style.setProperty("--tinta", a.tinta);
     caja.innerHTML = '<canvas aria-hidden="true"></canvas><p><b></b></p><button type="button" class="mas"></button><button type="button" class="menos"></button>';
-    caja.querySelector("p").append(a.corto);
+    const nombre = caja.querySelector("p").appendChild(document.createElement("span"));
     $(".pomos").append(caja);
-    const p = { caja, numero: caja.querySelector("b"), mas: caja.querySelector(".mas"), menos: caja.querySelector(".menos"), quieto: caja.querySelector("canvas"),
+    const p = { caja, nombre, numero: caja.querySelector("b"), mas: caja.querySelector(".mas"), menos: caja.querySelector(".menos"), quieto: caja.querySelector("canvas"),
       cola: [], actual: null, t: 0, libre: 0, fuera: false, x: 0, y: 0, giro: 0, talla: 64, hilo: null };
     repetible(p.mas, (toque) => {
       if (sumar(k, paso())) actualizar();
-      else if (toque) avisar(`Ya están bañadas las ${total}. Quita una con − para cambiarla`);
+      else if (toque) avisar(!quedaSalsa(k) ? `Se acabó: ${a.nombre}` : `Ya están bañadas las ${total}. Quita una con − para cambiarla`);
     });
     repetible(p.menos, () => { if (cuantas(k)) { restar(k, paso()); actualizar(); } });
     return p;
@@ -185,23 +191,31 @@
   botonCinco.onclick = () => { deCinco = !deCinco; actualizar(); };
 
   const A = aderezos.length;
+  const conStock = () => aderezos.map((_, k) => k).filter(quedaSalsa);
   const atajos = {
     // Si ya están todas iguales, pasa al siguiente aderezo
     iguales() {
-      const k = cuantas(ultimo) === total ? (ultimo + 1) % A : ultimo;
+      const hay = conStock();
+      if (!hay.length) return;
+      const k = hay.includes(ultimo) && cuantas(ultimo) !== total ? ultimo : hay.find((i) => i > ultimo) ?? hay[0];
       aplicar(aderezos.map((_, i) => (i === k ? total : 0)));
       ultimo = k;
     },
-    parejo: () => aplicar(aderezos.map((_, i) => Math.floor(total / A) + (i < total % A ? 1 : 0))),
+    parejo() {
+      const hay = conStock(), n = hay.length;
+      aplicar(aderezos.map((_, i) => { const j = hay.indexOf(i); return j < 0 ? 0 : Math.floor(total / n) + (j < total % n ? 1 : 0); }));
+    },
     sorpresa() {
+      if (!conStock().length) return;
       const antes = aderezos.map((_, k) => cuantas(k)).join();
       let metas, intentos = 0;
       do {
         metas = aderezos.map(() => 0);
-        const peso = metas.map(() => Math.random() ** 2 + 0.05), suma = peso.reduce((a, b) => a + b);
+        const peso = metas.map((_, k) => (quedaSalsa(k) ? Math.random() ** 2 + 0.05 : 0)), suma = peso.reduce((a, b) => a + b);
         for (let i = 0; i < total; i++) {
           let r = Math.random() * suma, k = 0;
           while (k < A - 1 && (r -= peso[k]) > 0) k++;
+          while (!peso[k]) k--; // por redondeo, que no caiga en uno acabado
           metas[k]++;
         }
       } while (metas.join() === antes && ++intentos < 20);
@@ -581,6 +595,7 @@
   $(".alitas-combo button").onclick = () => { const { volver } = paraCombo; elegirAlitas(opcion.id); volver(null); };
   seccion.addEventListener("mostrar", medir);
   window.addEventListener("resize", () => { if (seccion.clientWidth !== W || seccion.clientHeight !== H) medir(); });
+  STOCK.alCambiar(() => { const si = completo; actualizar(); terminar(si); });
   $(".pomos").addEventListener("scroll", medir, { passive: true });
   sinMovimiento.addEventListener("change", arrancar);
   elegir(opciones.find((o) => o.id === "6") || opciones[0]);

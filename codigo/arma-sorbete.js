@@ -132,11 +132,15 @@
     fila.scrollTo({ left: b.offsetLeft - (fila.clientWidth - b.offsetWidth) / 2, behavior: sinMovimiento.matches ? "auto" : "smooth" });
     precios();
   }
+  const quedaDe = (s) => STOCK.hay({ seccion: claveDe(s), sabor: s.nombre });
   function precios() {
     const s = sabores[elegido()];
     botonesTamano.forEach((b) => b.setAttribute("aria-pressed", b.dataset.id === tamano));
     botonesTipo.forEach((b, k) => (b.textContent = `${TIPOS[k].titulo} ${dinero(TIPOS[k].menu.opciones.find((o) => o.id === tamano).precio)}`));
-    $(".agregar-sorbete").textContent = `Agregar ${s.nombre} · ${dinero(opcionDe(s).precio)}`;
+    const hay = quedaDe(s), b = $(".agregar-sorbete");
+    b.textContent = hay ? `Agregar ${s.nombre} · ${dinero(opcionDe(s).precio)}` : `Se acabó: ${s.nombre}`;
+    b.setAttribute("aria-disabled", !hay);
+    botones.forEach((x, i) => { const si = quedaDe(sabores[i]); x.classList.toggle("acabado", !si); if (si) x.removeAttribute("aria-label"); else x.setAttribute("aria-label", `${sabores[i].nombre}, se acabó`); });
   }
   function verTipo(t) {
     tipoVisto = t;
@@ -186,6 +190,7 @@
     return b;
   });
   const claveDe = (s) => (s.tipo === TIPOS[0] ? "sorbetesSencillos" : "sorbetesEspeciales");
+  STOCK.alCambiar(precios);
   $(".agregar-sorbete").onclick = () => {
     const s = sabores[elegido()], p = { seccion: claveDe(s), opcion: tamano, sabor: s.nombre };
     const r = lienzo.getBoundingClientRect(), lado = F * talla;

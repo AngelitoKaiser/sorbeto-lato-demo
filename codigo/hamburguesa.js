@@ -23,10 +23,16 @@
     return b;
   });
 
+  function verStock() {
+    const hay = STOCK.hay({ seccion: "hamburguesas", opcion: version.id }), b = $(".agregar-hamburguesa");
+    b.textContent = hay ? `Agregar ${version.nombre.toLowerCase()} · ${dinero(version.precio)}` : `Se acabó la ${version.nombre.toLowerCase()}`;
+    b.setAttribute("aria-disabled", !hay);
+  }
+  STOCK.alCambiar(verStock);
   function elegir(o) {
     version = o;
     botones.forEach((b, i) => b.setAttribute("aria-pressed", opciones[i] === o));
-    $(".agregar-hamburguesa").textContent = `Agregar ${o.nombre.toLowerCase()} · ${dinero(o.precio)}`;
+    verStock();
 
     clearTimeout(reloj);
     reloj = puestas = 0;
