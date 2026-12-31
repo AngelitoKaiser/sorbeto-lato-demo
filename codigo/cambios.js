@@ -1,6 +1,6 @@
 /* CAMBIOS DEL MENÚ hechos desde el panel: precios, productos y combos nuevos.
    Se aplican encima de lo que dicen los archivos de /datos/, que no se tocan.
-   Por ahora se guardan en este navegador, igual que el stock.
+   Se guardan en este navegador y, si hay conexión puesta, en la nube.
 
    precios   { "hamburguesas/doble": 2.50, "combo/Powerlato": 14 }
    nuevos    [{ tipo, id, nombre, opciones, foto, color, receta }]
@@ -21,10 +21,10 @@ const CAMBIOS = (() => {
   /* ---------- Guardar ---------- */
   let almacen = null, datos = vacio();
   try { localStorage.getItem(LLAVE); almacen = localStorage; } catch { /* el navegador no deja guardar */ }
-  const puente = !almacen && parent !== window; // dentro de demo.html, ella pasa los cambios
+  const puente = !almacen && parent !== window && !NUBE; // dentro de demo.html, ella pasa los cambios
   const enPanel = !!document.querySelector("#carta"), oyentes = [];
   const precioBien = (n) => typeof n === "number" && n > 0 && n < 1000;
-  const fotoBien = (f) => !f || (typeof f === "string" && f.startsWith("data:image/"));
+  const fotoBien = (f) => !f || (typeof f === "string" && /^(data:image\/|nube:)/.test(f));
   const colorBien = (c) => /^#[0-9a-f]{6}$/i.test(c);
   // Lo guardado a medias o dañado se descarta, sin romper la página
   function limpio(d) {
@@ -39,7 +39,7 @@ const CAMBIOS = (() => {
     };
   }
   const interpretar = (texto) => { try { return limpio(JSON.parse(texto)); } catch { return vacio(); } };
-  const leer = () => { if (almacen) datos = interpretar(almacen.getItem(LLAVE)); else if (puente) datos = interpretar(window.name); };
+  const leer = () => { if (almacen) datos = interpretar(almacen.getItem(LLAVE)); else if (puente || NUBE) datos = interpretar(window.name); };
 
   /* ---------- Aplicar ---------- */
   const claro = (hex, k) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * (1 - k) + 255 * k).toString(16).padStart(2, "0")).join("");
@@ -75,13 +75,17 @@ const CAMBIOS = (() => {
 
   // Guarda y avisa. Si no hay espacio, todo queda como estaba y devuelve false
   function cambiar(hacer) {
+    const op = (d) => {
+      hacer(d);
+      // Un ingrediente creado para una receta se va con el último producto que lo usa
+      d.ingredientes = d.ingredientes.filter((x) => d.nuevos.some((n) => n.receta?.[x.id]));
+    };
     leer();
     const antes = JSON.stringify(datos);
-    hacer(datos);
-    // Un ingrediente creado para una receta se va con el último producto que lo usa
-    datos.ingredientes = datos.ingredientes.filter((x) => datos.nuevos.some((n) => n.receta?.[x.id]));
+    op(datos);
     const texto = JSON.stringify(datos);
     try { almacen?.setItem(LLAVE, texto); } catch { datos = JSON.parse(antes); return false; }
+    canal?.cambiar((d) => { const l = limpio(d); op(l); Object.assign(d, copia(l)); });
     if (puente) { window.name = texto; parent.postMessage({ sorbetoMenu: texto }, "*"); }
     aplicar();
     oyentes.forEach((f) => f());
@@ -90,6 +94,44 @@ const CAMBIOS = (() => {
 
   leer();
   aplicar();
+
+  /* ---------- Nube ---------- */
+  // Las fotos van aparte, con un nombre que sale de su contenido: así no se
+  // vuelven a subir ni a bajar cada vez que cambia un precio
+  const enNube = new Set();
+  function huella(t) {
+    let a = 0xdeadbeef, b = 0x41c6ce57;
+    for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); }
+    return (a >>> 0).toString(36) + (b >>> 0).toString(36) + t.length.toString(36);
+  }
+  async function preparar(d) {
+    const listo = copia(d);
+    for (const n of listo.nuevos) {
+      if (!n.foto?.startsWith("data:")) continue;
+      const id = huella(n.foto);
+      if (!enNube.has(id) && !(await NUBE.subirFoto(id, n.foto))) return null;
+      enNube.add(id);
+      n.foto = "nube:" + id;
+    }
+    return listo;
+  }
+  async function alLlegar(d) {
+    const nuevo = limpio(d), tengo = new Map(datos.nuevos.filter((n) => n.foto).map((n) => [huella(n.foto), n.foto]));
+    for (const n of nuevo.nuevos) {
+      if (!n.foto?.startsWith("nube:")) continue;
+      const id = n.foto.slice(5), foto = tengo.get(id) || (await NUBE.leerFoto(id));
+      if (!foto) return false; // se intenta en la próxima
+      enNube.add(id);
+      n.foto = foto;
+    }
+    if (canal.pendientes) return false;
+    const texto = JSON.stringify(nuevo);
+    if (texto === JSON.stringify(datos)) return NUBE.menuListo();
+    try { if (almacen) almacen.setItem(LLAVE, texto); else window.name = texto; } catch { return NUBE.menuListo(); } // sin espacio
+    NUBE.menuListo(true);
+    llego();
+  }
+  const canal = NUBE?.canal("menu", { cada: 60, alLlegar, preparar });
 
   /* ---------- Cuando cambia en la otra página ---------- */
   // La del cliente se arma una sola vez: se carga de nuevo, sin cortar a quien tiene algo abierto

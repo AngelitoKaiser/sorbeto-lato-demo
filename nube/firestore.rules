@@ -1,0 +1,31 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Quién puede usar el panel: pega aquí el UID de cada cuenta
+    // (Firebase > Authentication > Usuarios). Varios van separados por coma.
+    // No basta con tener cuenta: cualquiera podría crearse una.
+    function esDelLocal() {
+      return request.auth != null && request.auth.uid in [
+        "PEGA-AQUI-EL-UID"
+      ];
+    }
+    function bien(d) {
+      return d.keys().hasOnly(["texto", "marca"]) && d.texto is string && d.texto.size() < 900000;
+    }
+
+    // El menú y el stock los lee la página de los clientes; solo el panel los cambia
+    match /local/{cual} {
+      allow get: if cual in ["menu", "stock"];
+      allow create, update: if cual in ["menu", "stock"] && esDelLocal() && bien(request.resource.data);
+    }
+    match /fotos/{id} {
+      allow get: if true;
+      allow create, update: if esDelLocal() && bien(request.resource.data);
+    }
+    // Sirve para saber, al entrar, si la cuenta tiene permiso. Está siempre vacío
+    match /equipo/yo {
+      allow get: if esDelLocal();
+    }
+    // Todo lo demás queda cerrado
+  }
+}

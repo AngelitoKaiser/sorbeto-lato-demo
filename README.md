@@ -39,8 +39,11 @@ El queso y la tapa del pan se sacaron de la foto de la hamburguesa sencilla.
 - `codigo/ticket.js` dibuja el ticket y `codigo/codigo-pedido.js` escribe y lee el QR con el pedido.
 - `panel.html` verifica un ticket: recalcula con los precios de `datos/menu.js` y compara con lo que llegó.
 - `codigo/stock.js` guarda porciones y lo que se acabó; lo usan la página y el panel (`codigo/panel-stock.js`).
-  Se guarda en el navegador: para compartirlo entre equipos hace falta una base de datos.
 - `codigo/cambios.js` aplica encima de `datos/` los precios, productos y combos que se cambian en el panel (`codigo/panel-menu.js`).
   También se guardan en el navegador. La página del cliente se vuelve a cargar cuando cambian.
+- `codigo/nube.js` comparte el menú y el stock por Firestore (API REST, sin librerías) si `datos/conexion.js` tiene datos.
+  `codigo/panel-entrar.js` pide correo y clave. Quién puede escribir lo deciden las reglas de `nube/firestore.rules`.
+  Para probar sin cuenta: `firebase emulators:start --project demo-sorbeto` dentro de `nube/`, y en `CONEXION`
+  `prueba: { datos: "http://localhost:8080", cuentas: "http://localhost:9099" }`.
 - `demo.html` muestra la página del cliente y el panel juntos.
 - `codigo/externo/`: qrcode-generator 1.4.4 (MIT) para crear el QR y jsQR 1.4.0 (Apache-2.0) para leerlo; jsQR solo se carga en el panel.

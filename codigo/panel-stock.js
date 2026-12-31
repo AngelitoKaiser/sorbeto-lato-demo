@@ -38,7 +38,7 @@
     let campo, menos;
     if (!c.soloMarca) {
       const cuenta = crear("div", "cuenta"), paso = c.paso || 1, mas = crear("button", "", "+");
-      const mover = (d) => STOCK.contar(c.clave, Math.min(TOPE, Math.max(0, (STOCK.estado(c.clave).quedan ?? 0) + d)));
+      const mover = (d) => STOCK.sumar(c.clave, d, TOPE);
       menos = crear("button", "", "−");
       campo = crear("input");
       Object.assign(campo, { type: "text", inputMode: "numeric", autocomplete: "off", placeholder: "–", maxLength: 4 });

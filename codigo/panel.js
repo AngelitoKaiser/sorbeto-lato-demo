@@ -47,8 +47,8 @@
     return null;
   }
   function problema(texto) {
-    $(".problema").hidden = !texto;
-    $(".problema").textContent = texto || "";
+    $(".verificar .problema").hidden = !texto;
+    $(".verificar .problema").textContent = texto || "";
     $(".revision").hidden = !!texto;
   }
   const ERRORES = {
@@ -122,7 +122,7 @@
     if (!antes) for (const f of STOCK.falta(p.productos)) avisos.push(["grave", `${f.quedan > 0 ? `${f.nombre}: quedan ${f.quedan} y pide ${f.pide}` : `Se acabó: ${f.nombre}`}${f.afecta.length ? ` (${[...new Set(f.afecta)].join(", ")})` : ""}. Avísale al cliente antes de aceptar.`]);
     $(".alertas").replaceChildren(...avisos.map(([c, t]) => crear("li", c, t)));
     actual.repetido = antes?.estado;
-    $(".despues").textContent = antes ? "Cerrar" : "Dejarlo en Nuevos";
+    $(".verificar .despues").textContent = antes ? "Cerrar" : "Dejarlo en Nuevos";
     juzgar();
     $(".revision").scrollIntoView({ block: "start" });
   }
@@ -140,10 +140,10 @@
     caja.querySelector("b").textContent = titulo;
     caja.querySelector("span").textContent = detalle;
     actual.llego = pago === "efectivo" ? null : llego;
-    $(".aceptar").disabled = !(clase === "bien" || clase === "ojo");
+    $(".verificar .aceptar").disabled = !(clase === "bien" || clase === "ojo");
   }
   campo.oninput = () => actual && juzgar();
-  $(".aceptar").onclick = () => {
+  $(".verificar .aceptar").onclick = () => {
     if (!actual) return;
     leer();
     const { numero, debe, llego, productos } = actual, a = buscar(numero);
@@ -157,7 +157,7 @@
     $(".tablero").scrollIntoView({ block: "start" });
   };
   function cerrar() { actual = null; $(".revision").hidden = true; }
-  $(".despues").onclick = () => { cerrar(); $(".tablero").scrollIntoView({ block: "start" }); };
+  $(".verificar .despues").onclick = () => { cerrar(); $(".tablero").scrollIntoView({ block: "start" }); };
 
   /* ---------- Tablero ---------- */
   // Guarda, avisa y deja deshacer: "antes" es el pedido como estaba
@@ -187,7 +187,7 @@
   const PASOS = {
     nuevo: (a) => [a.pago === "efectivo" ? "Revisar" : "Revisar el pago", () => {
       const p = CODIGO.leer(a.codigo);
-      if (p.error) { problema(ERRORES[p.error]); $(".problema").scrollIntoView({ block: "center" }); } else mostrar(p);
+      if (p.error) { problema(ERRORES[p.error]); $(".verificar .problema").scrollIntoView({ block: "center" }); } else mostrar(p);
     }],
     pagado: (a) => ["Empezar a preparar", () => mover(a.numero, "pagado", (x, antes) => { pasar(x, "preparando"); hecho(`Pedido ${x.numero} en preparación.`, antes); })],
     preparando: (a) => [a.pago === "efectivo" ? `Cobré ${dinero(a.total)} y entregué` : "Entregar", () => mover(a.numero, "preparando", (x, antes) => { pasar(x, "entregado"); hecho(`Pedido ${x.numero} entregado.`, antes); })],

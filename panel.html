@@ -12,8 +12,18 @@
 <body>
 <header class="cabeza">
   <h1>Sorbeto Lato' <span>Panel</span></h1>
-  <p>Muestra: todo se guarda solo en este equipo</p>
+  <p class="conexion"><span>Muestra: todo se guarda solo en este equipo</span> <button type="button" class="salir" hidden>Salir</button></p>
 </header>
+<section class="entrar" aria-labelledby="entrar-titulo" hidden>
+  <h2 id="entrar-titulo">Entrar al panel</h2>
+  <form novalidate>
+    <label>Correo<input type="email" name="correo" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+    <label>Clave<input type="password" name="clave" autocomplete="current-password"></label>
+    <p class="problema" role="alert" hidden></p>
+    <button class="aceptar">Entrar</button>
+    <button type="button" class="despues">Olvidé mi clave</button>
+  </form>
+</section>
 <nav class="vistas" aria-label="Panel"><button type="button" data-vista="pedidos">Pedidos <b hidden></b></button><button type="button" data-vista="stock">Stock <b hidden></b></button><button type="button" data-vista="carta">Menú</button></nav>
 <main>
 <div id="pedidos">
@@ -75,12 +85,15 @@
 <script src="datos/promos.js"></script>
 <script src="datos/local.js"></script>
 <script src="datos/recetas.js"></script>
+<script src="datos/conexion.js"></script>
+<script src="codigo/nube.js"></script>
 <script src="codigo/cambios.js"></script>
 <script src="codigo/combos.js"></script>
 <script src="codigo/stock.js"></script>
 <script src="codigo/pedido.js"></script>
 <script src="codigo/codigo-pedido.js"></script>
 <script src="codigo/externo/jsQR.js"></script>
+<script src="codigo/panel-entrar.js"></script>
 <script src="codigo/panel.js"></script>
 <script src="codigo/panel-stock.js"></script>
 <script src="codigo/panel-menu.js"></script>

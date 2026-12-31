@@ -118,7 +118,7 @@ Debajo están los pedidos según cómo van:
 El stock baja al aceptar. Si te equivocas, toca **Deshacer**. Si anulas un pedido que
 no se empezó a preparar, su stock vuelve solo.
 
-El panel es una muestra: no tiene clave y guarda todo solo en ese equipo.
+Los pedidos se guardan solo en ese equipo, también con el panel conectado.
 
 ## Llevar el stock
 
@@ -152,8 +152,29 @@ En `panel.html`, toca **Menú**:
 - Lo que agregaste se puede **Editar** o **Quitar**. Lo que ya venía en el menú se
   esconde con **Se acabó**, en Stock.
 
-Por ahora estos cambios se quedan en ese equipo. Los que son para siempre van en
+Sin conectar el panel real, estos cambios se quedan en ese equipo. Los que son para siempre van en
 `datos/menu.js` y `datos/promos.js`.
+
+## Conectar el panel real
+
+Hace que el menú y el stock se vean en todos los celulares, y le pone clave al panel.
+Usa Firebase, de Google. El plan gratis alcanza y no pide tarjeta.
+
+1. Entra a https://console.firebase.google.com con la cuenta de Google que será dueña
+   de los datos. Toca **Crear un proyecto** y ponle nombre. Google Analytics no hace falta.
+2. En **Authentication**, toca **Comenzar**, elige **Correo electrónico/contraseña** y actívalo.
+3. En **Authentication > Usuarios**, toca **Agregar usuario**: el correo y la clave de quien
+   usará el panel. Copia el **UID** que aparece al lado.
+4. En **Firestore Database**, toca **Crear base de datos** y elige **modo de producción**.
+5. En **Firestore Database > Reglas**, borra lo que hay, pega todo `nube/firestore.rules`,
+   cambia `PEGA-AQUI-EL-UID` por el UID del paso 3 y toca **Publicar**.
+6. En la rueda, **Configuración del proyecto**, copia el **ID del proyecto** y la
+   **Clave de API web** en `datos/conexion.js`. Si la clave no sale, agrega una **app web**
+   ahí mismo: es el `apiKey`.
+
+Esos dos datos se pueden ver sin peligro. La clave del panel no se escribe en ningún archivo.
+Para que entre otra persona, repite el paso 3 y agrega su UID en las reglas, separado por coma.
+Al conectar, el menú empieza como en `datos/`: lo que se probó en modo muestra no se sube.
 
 ## Cuándo se vacía el pedido del cliente
 

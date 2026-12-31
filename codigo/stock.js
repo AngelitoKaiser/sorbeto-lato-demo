@@ -1,6 +1,6 @@
 /* STOCK: cuántas porciones quedan y qué se acabó.
-   El panel lo cambia y la página del cliente lo respeta. Por ahora se guarda
-   en este navegador: los dos lo comparten solo si se abren en el mismo equipo.
+   El panel lo cambia y la página del cliente lo respeta. Se guarda en este
+   navegador y, si hay conexión puesta, en la nube para todos los equipos.
 
    De cada cosa se guarda { hay, quedan }
      hay     lo que se marcó a mano. false = se acabó, aunque queden porciones
@@ -36,12 +36,12 @@ const STOCK = (() => {
   ];
   const indice = () => new Map(GRUPOS.flatMap((g) => g.partes.flatMap((p) => p.cosas.map((c) => [c.clave, c]))));
   let GRUPOS = armar(), cosas = indice();
-  CAMBIOS.alCambiar(() => { GRUPOS = armar(); cosas = indice(); leer(); avisar(); });
+  CAMBIOS.alCambiar(() => { GRUPOS = armar(); cosas = indice(); leer(); avisar(); canal?.releer(); });
 
   /* ---------- Guardar ---------- */
   let almacen = null, datos = {};
   try { localStorage.getItem(LLAVE); almacen = localStorage; } catch { /* el navegador no deja guardar */ }
-  const puente = !almacen && parent !== window; // dentro de demo.html, ella pasa los cambios
+  const puente = !almacen && parent !== window && !NUBE; // dentro de demo.html, ella pasa los cambios
   const oyentes = [], avisar = () => oyentes.forEach((f) => f());
   const limpio = (d) => Object.fromEntries(Object.entries(d && typeof d === "object" ? d : {}).filter(([k, v]) => cosas.has(k) && v).map(([k, v]) => [k, { hay: v.hay !== false, quedan: Number.isInteger(v.quedan) && v.quedan >= 0 && !cosas.get(k).soloMarca ? v.quedan : null }]));
   function leer() {
@@ -54,6 +54,20 @@ const STOCK = (() => {
     avisar();
   }
   leer();
+  // Cada cambio es una función: se aplica aquí al instante y luego sobre lo que haya en la nube
+  const canal = NUBE?.canal("stock", { cada: NUBE.enPanel ? 10 : 30, alLlegar(d) {
+    const antes = JSON.stringify(datos);
+    datos = limpio(d);
+    if (JSON.stringify(datos) !== antes) guardar();
+  } });
+  function cambiar(op) {
+    leer();
+    const r = op(datos);
+    guardar();
+    canal?.cambiar(op);
+    return r;
+  }
+  const de = (d, clave) => d[clave] || { hay: true, quedan: null };
   addEventListener("storage", (e) => { if (e.key === LLAVE || e.key === null) { leer(); avisar(); } });
   if (puente) addEventListener("message", (e) => { if (e.source === parent && e.data?.sorbetoStock) { datos = limpio(e.data.sorbetoStock); avisar(); } });
   if (puente) parent.postMessage({ sorbetoPide: true }, "*"); // lo que ya se marcó antes de cargar
@@ -119,36 +133,32 @@ const STOCK = (() => {
     alCambiar(f) { oyentes.push(f); },
     // Escribir porciones: si suben, es que ya hay otra vez
     contar(clave, n) {
-      leer();
-      const e = estado(clave), crece = n !== null && n > (e.quedan ?? 0);
-      datos[clave] = { hay: crece || e.hay, quedan: n };
-      guardar();
+      cambiar((d) => { const e = de(d, clave); d[clave] = { hay: (n !== null && n > (e.quedan ?? 0)) || e.hay !== false, quedan: n }; });
+    },
+    // Los botones de más y menos suman a lo que haya, también si otro celular lo cambió
+    sumar(clave, k, tope) {
+      cambiar((d) => { const e = de(d, clave); d[clave] = { hay: k > 0 || e.hay !== false, quedan: Math.min(tope, Math.max(0, (e.quedan ?? 0) + k)) }; });
     },
     // El botón manda: "Hay" con la cuenta en cero deja de contar
     marcar(clave, si) {
-      leer();
-      const e = estado(clave);
-      datos[clave] = { hay: si, quedan: si && e.quedan === 0 ? null : e.quedan };
-      guardar();
+      cambiar((d) => { const e = de(d, clave); d[clave] = { hay: si, quedan: si && e.quedan === 0 ? null : e.quedan }; });
     },
     // Al aceptar un pedido. Devuelve lo que bajó, por si hay que deshacerlo
     bajar(productos) {
-      leer();
-      const bajo = {};
-      for (const [k, n] of sumar(productos)) {
-        const e = datos[k];
-        if (!e || e.quedan === null) continue;
-        bajo[k] = Math.min(n, e.quedan);
-        datos[k] = { ...e, quedan: e.quedan - bajo[k] };
-      }
-      guardar();
-      return bajo;
+      const gastado = [...sumar(productos)];
+      return cambiar((d) => {
+        const bajo = {};
+        for (const [k, n] of gastado) {
+          if (!d[k] || d[k].quedan === null) continue;
+          bajo[k] = Math.min(n, d[k].quedan);
+          d[k] = { ...d[k], quedan: d[k].quedan - bajo[k] };
+        }
+        return bajo;
+      });
     },
     devolver(bajo) {
-      leer();
-      for (const [k, n] of Object.entries(bajo || {})) if (datos[k] && datos[k].quedan !== null) datos[k] = { ...datos[k], quedan: datos[k].quedan + n };
-      guardar();
+      cambiar((d) => { for (const [k, n] of Object.entries(bajo || {})) if (d[k] && d[k].quedan !== null) d[k] = { ...d[k], quedan: d[k].quedan + n }; });
     },
-    borrar() { datos = {}; guardar(); },
+    borrar() { cambiar((d) => { for (const k of Object.keys(d)) delete d[k]; }); },
   };
 })();
